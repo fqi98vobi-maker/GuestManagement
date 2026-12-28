@@ -1,0 +1,222 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api.js';
+import { today, nights } from '../utils.js';
+import { T } from './i18n.js';
+import { Houses, xlsx } from './shared.jsx';
+import { Area, Columns, Donut } from './charts.jsx';
+
+const shift = (n) => new Date(Date.parse(today) + n * 86_400_000).toISOString().slice(0, 10);
+const size = (r) => r.members.length + 1;
+const total = (rows) => rows.reduce((a, r) => a + size(r), 0);
+
+export function Dashboard({ l, list }) {
+  const t = T[l];
+  const [f, setF] = useState({ guesthouse: '', from: '', to: '' }),
+    [data, setData] = useState(),
+    [msg, setMsg] = useState('');
+  useEffect(() => {
+    let live = true; // 늦게 도착한 이전 응답은 버림
+    Promise.all([api('/admin/stats?' + new URLSearchParams(f)), api('/admin/registrations')]).then(
+      ([s, all]) => {
+        if (!live) return;
+        setData({ s, all });
+        setMsg('');
+      },
+      () => live && setMsg(t.err),
+    );
+    return () => {
+      live = false;
+    };
+  }, [f]);
+  if (!data) return <p>{msg}</p>;
+  const { s, all } = data;
+  const name = (g) => g?.name[l] || g?.name.en || '?';
+  const mine = all.filter((r) => r.status !== 'cancelled' && !f.guesthouse || r.guesthouse?._id === f.guesthouse);
+  const rows = mine.filter((r) => (!f.from || r.checkIn >= f.from) && (!f.to || r.checkIn <= f.to));
+  const houses = list.filter((g) => !f.guesthouse || g._id === f.guesthouse);
+  const days = Array.from({ length: 14 }, (_, i) => shift(i));
+  const board = houses.map((g) => [
+    g,
+    days.map((d) => total(mine.filter((r) => r.guesthouse?._id === g._id && r.checkIn <= d && d < r.checkOut))),
+  ]);
+  const peak = Math.max(1, ...board.flatMap((b) => b[1]));
+  const daily = Array.from({ length: 30 }, (_, i) => shift(i - 29)).map((d) => [d.slice(5), s.daily[d] || 0]);
+  const [year, month] = today.split('-').map(Number);
+  const monthly = Array.from({ length: 12 }, (_, i) => {
+    const m = new Date(Date.UTC(year, month - 12 + i)).toISOString().slice(0, 7);
+    return [m, s.monthly[m] || 0];
+  });
+  const top = (o) => {
+    const x = Object.entries(o).sort((a, b) => b[1] - a[1]);
+    return x.length > 6 ? [...x.slice(0, 5), [t.other, x.slice(5).reduce((a, r) => a + r[1], 0)]] : x;
+  };
+  const perf = houses
+    .map((g) => {
+      const x = rows.filter((r) => r.guesthouse?._id === g._id);
+      return { g, groups: x.length, guests: total(x), nights: x.reduce((a, r) => a + nights(r), 0) };
+    })
+    .sort((a, b) => b.guests - a.guests);
+  const money = (x) => `₩${x.toLocaleString()}`;
+  const revenue = (x) => x.reduce((a, r) => a + (r.amount || 0), 0);
+  const booked = rows.filter((r) => ['confirmed', 'checkedIn'].includes(r.status));
+  const scoped = all.filter((r) => !f.guesthouse || r.guesthouse?._id === f.guesthouse);
+  const limited = board.filter(([g]) => g.capacity);
+  const seats = limited.reduce((a, [g]) => a + g.capacity * 14, 0);
+  const filled = limited.reduce((a, [, c]) => a + c.reduce((x, y) => x + y, 0), 0);
+  const sales = monthly.map(([m]) => [
+    m.slice(2),
+    Math.round(revenue(mine.filter((r) => ['confirmed', 'checkedIn'].includes(r.status) && r.checkIn.startsWith(m))) / 10000),
+  ]);
+  const kpi = [
+    [t.revenue, money(revenue(booked))],
+    [t.waiting, money(revenue(rows.filter((r) => (r.status || 'pending') === 'pending')))],
+    [t.occupancy, seats ? `${Math.round((filled / seats) * 100)}%` : '-'],
+    [t.cancelRate, scoped.length ? `${Math.round((scoped.filter((r) => r.status === 'cancelled').length / scoped.length) * 100)}%` : '-'],
+    [t.groups, s.groups],
+    [t.guests, s.guests],
+    [t.staying, s.staying],
+    [t.upcoming, s.upcoming],
+    [t.arrive, total(mine.filter((r) => r.checkIn === today))],
+    [t.leave, total(mine.filter((r) => r.checkOut === today))],
+    [t.avg, rows.length ? (rows.reduce((a, r) => a + nights(r), 0) / rows.length).toFixed(1) : 0],
+  ];
+  const Card = ({ title, wide, children }) => (
+    <div className={wide ? 'card wide' : 'card'}>
+      <h3>{title}</h3>
+      {children}
+    </div>
+  );
+  return (
+    <section>
+      <header className="page-heading">
+        <div>
+          <span className="eyebrow">Guesthouse Pro</span>
+          <h1>{t.overview}</h1>
+          <p>{t.overviewSub}</p>
+        </div>
+        <span className="data-live"><i />{l === 'en' ? 'Live overview' : '实时概览'}</span>
+      </header>
+      <p role="alert">{msg}</p>
+      <div className="toolbar report-filters">
+        <Houses all list={list} l={l} t={t} value={f.guesthouse} set={(v) => setF({ ...f, guesthouse: v })} />
+        {['from', 'to'].map((k) => (
+          <label key={k}>
+            {t[k]}
+            <input type="date" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+          </label>
+        ))}
+        <a className="cta" href={xlsx('stats', f)}>
+          Excel
+        </a>
+      </div>
+      <div className="kpis">
+        {kpi.map(([k, v]) => (
+          <div key={k}>
+            <span>{k}</span>
+            <b>{v}</b>
+          </div>
+        ))}
+      </div>
+      <div className="dash">
+        <Card title={t.board} wide>
+          <div className="scroll">
+            <table className="board">
+              <thead>
+                <tr>
+                  <th>{t.guesthouse}</th>
+                  {days.map((d) => (
+                    <th key={d}>{d.slice(5)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {board.map(([g, cells]) => (
+                  <tr key={g._id}>
+                    <td>{name(g)}</td>
+                    {cells.map((n, i) => (
+                      <td key={days[i]} style={n ? { background: `rgb(76 141 255 / ${0.25 + (0.7 * n) / peak})` } : {}}>
+                        {n || '·'}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        <Card title={t.sales} wide>
+          <Columns data={sales} color="#a78bfa" />
+        </Card>
+        <Card title={t.monthly}>
+          <Area data={monthly} />
+        </Card>
+        <Card title={t.houseGuests}>
+          <Donut data={perf.map((p) => [name(p.g), p.guests])} empty={t.none} />
+        </Card>
+        <Card title={t.daily} wide>
+          <Columns data={daily} />
+        </Card>
+        <Card title={t.age}>
+          <Columns data={['0-19', '20-29', '30-39', '40-49', '50+'].map((k) => [k, s.age[k] || 0])} color="#2dd4bf" />
+        </Card>
+        <Card title={t.gender}>
+          <Donut data={Object.entries(s.gender).map(([k, v]) => [t[k], v])} empty={t.none} />
+        </Card>
+        <Card title={t.nationality}>
+          <Donut data={top(s.nationality)} empty={t.none} />
+        </Card>
+        <Card title={t.perf}>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[t.guesthouse, t.groups, t.guests, t.avg, t.share].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {perf.map((p) => (
+                  <tr key={p.g._id}>
+                    <td>{name(p.g)}</td>
+                    <td>{p.groups}</td>
+                    <td>{p.guests}</td>
+                    <td>{p.groups ? (p.nights / p.groups).toFixed(1) : '-'}</td>
+                    <td>{s.guests ? Math.round((p.guests / s.guests) * 100) : 0}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+        <Card title={t.recent} wide>
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr>
+                  {[t.number, t.fullName, t.guesthouse, t.period, t.guests].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, 8).map((r) => (
+                  <tr key={r._id}>
+                    <td>{r.number}</td>
+                    <td>{r.representative.fullName}</td>
+                    <td>{name(r.guesthouse)}</td>
+                    <td>
+                      {r.checkIn} ~ {r.checkOut}
+                    </td>
+                    <td>{size(r)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!rows.length && <p className="muted">{t.none}</p>}
+        </Card>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#C5D6D0"/>
+      <stop offset="1" stop-color="#E6E2D1"/>
+    </linearGradient>
+    <linearGradient id="hills" x2="0" y2="1">
+      <stop stop-color="#728A7D"/>
+      <stop offset="1" stop-color="#344F45"/>
+    </linearGradient>
+    <linearGradient id="lodge" x2="0" y2="1">
+      <stop stop-color="#D9C4A1"/>
+      <stop offset="1" stop-color="#A98661"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v800H0z"/>
+  <circle cx="909" cy="151" r="63" fill="#F7E6C3" fill-opacity=".75"/>
+  <path fill="#87998B" fill-opacity=".58" d="m0 431 185-206 161 152 224-250 234 258 176-196 220 234v217H0z"/>
+  <path fill="#526E60" d="m0 481 189-136 166 118 207-182 239 198 190-150 209 153v188H0z"/>
+  <path fill="#365447" d="m0 569 169-146 170 145 133-82 166 90 205-139 157 126 200-104v341H0z"/>
+  <path fill="#263D35" d="M0 685h1200v115H0z"/>
+  <path fill="#D6C3A3" d="M305 458h580v253H305z"/>
+  <path fill="url(#lodge)" d="M339 441h510v270H339z"/>
+  <path fill="#4A5145" d="m275 456 322-207 317 207v27H275z"/>
+  <path fill="#657061" d="m274 456 323-222 325 222H274z"/>
+  <path fill="#283B38" d="m307 454 290-193 291 193H307z"/>
+  <path fill="#315C5A" d="M376 491h148v126H376zM669 491h128v126H669z"/>
+  <path fill="#E8CF9F" d="M393 508h114v93H393zM685 508h96v93H685z"/>
+  <path fill="#694E39" d="M570 526h62v185h-62z"/>
+  <circle cx="619" cy="617" r="5" fill="#F3D695"/>
+  <path stroke="#E1C89F" stroke-opacity=".55" stroke-width="4" d="M344 645h504"/>
+  <path fill="#2D493C" d="M114 693c-39-103-29-189 31-256 60 77 70 159 28 256h-59zM1034 704c-34-97-24-178 34-240 56 72 64 151 20 240h-54z"/>
+</svg>
