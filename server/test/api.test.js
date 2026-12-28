@@ -5,6 +5,7 @@ Object.assign(process.env, {
   SESSION_SECRET: 'test',
   CLIENT_ORIGIN: 'http://localhost:5173',
   PORT: '4199',
+  RETENTION_DAYS: '5',
   SMTP_URL: '',
   MAIL_FROM: '',
 });

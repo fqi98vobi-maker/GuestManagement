@@ -152,6 +152,10 @@ Object.assign(T.en, {
     : 'Automatic deletion is disabled; registration details remain until an administrator deletes them.',
   privacyContact: 'No public privacy contact is configured.',
   approvalNote: 'New registrations and changes remain pending until an administrator reviews and approves them.',
+  startNewRegistration: 'Start a new registration',
+  newRegistration: 'New registration',
+  newRegistrationHint: 'Choose a guesthouse and dates, then enter the representative and guest details.',
+  lookupExisting: 'Already registered? Find a registration using email and phone.',
   state: { pending: 'Pending', confirmed: 'Confirmed', checkedIn: 'Checked in', cancelled: 'Cancelled' },
 });
 Object.assign(T.zh, {
@@ -167,6 +171,10 @@ Object.assign(T.zh, {
     : '目前未启用自动删除；登记信息会保留至管理员手动删除。',
   privacyContact: '目前尚未设置公开的个人信息咨询联系方式。',
   approvalNote: '新登记和修改内容将在管理员审核批准后生效。',
+  startNewRegistration: '开始新的住宿登记',
+  newRegistration: '新的住宿登记',
+  newRegistrationHint: '选择民宿和日期，然后填写登记代表与入住人员信息。',
+  lookupExisting: '已有登记？使用邮箱和电话查询。',
   state: { pending: '待确认', confirmed: '已确认', checkedIn: '已入住', cancelled: '已取消' },
 });
 Object.assign(T.en.why, { CANCELLED: 'This registration was cancelled.' });

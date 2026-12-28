@@ -27,18 +27,23 @@ export default function Register({
   retentionDays = 0,
   onDone,
 }) {
-  const [f, setF] = useState(() => {
-    const dates = {
-      checkIn: trip.checkIn || today,
-      checkOut: trip.checkOut || next(trip.checkIn || today),
-    };
+  const initialRegistration = () => {
+    const guesthouse = preset || trip.guesthouse || '';
+    const selected = list.find((g) => g._id === guesthouse);
+    const checkIn = trip.checkIn || today;
+    const dates = trip.checkIn || trip.checkOut
+      ? { checkIn, checkOut: trip.checkOut || next(checkIn) }
+      : selected
+        ? defaultDates(selected)
+        : { checkIn, checkOut: next(checkIn) };
     return {
-      guesthouse: preset || trip.guesthouse || '',
+      guesthouse,
       ...dates,
       representative: { ...blank(), email: '', phone: '' },
       members: [],
     };
-  });
+  };
+  const [f, setF] = useState(initialRegistration);
   const [review, setReview] = useState(false),
     [busy, setBusy] = useState(false),
     [msg, setMsg] = useState('');
@@ -50,6 +55,7 @@ export default function Register({
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState([]);
   const initializedHouses = useRef(new Set());
+  const newRegistrationRef = useRef(null);
   const house = list.find((g) => g._id === f.guesthouse);
   const locked = !!auth && !!statusResult && statusResult.status !== 'pending';
   const minCheckIn = house?.openFrom && house.openFrom > today ? house.openFrom : today;
@@ -65,6 +71,19 @@ export default function Register({
     f.checkOut > f.checkIn &&
     !outsidePeriod &&
     nights(f) <= 60;
+
+  function startNewRegistration() {
+    setF(initialRegistration());
+    setAuth(null);
+    setQ({ email: '', phone: '' });
+    setMatches([]);
+    setStatusResult(null);
+    setConsent(false);
+    setErrors([]);
+    setMsg('');
+    setReview(false);
+    newRegistrationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   useEffect(() => {
     if (
@@ -181,6 +200,13 @@ export default function Register({
         <span className="eyebrow">{t.stayThoughtfully}</span>
         <h1>{t.reg}</h1>
         <p className="approval-note">{t.approvalNote}</p>
+        <button
+          className="button-secondary"
+          type="button"
+            onClick={startNewRegistration}
+        >
+          {t.startNewRegistration}
+        </button>
       </header>
       {msg && <p role="alert">{msg}</p>}
       <section className="registration-privacy" aria-labelledby="registration-privacy-title">
@@ -192,8 +218,8 @@ export default function Register({
           <li>{t.privacyContact}</li>
         </ul>
       </section>
-      <details className="registration-lookup" open>
-        <summary>{t.find}</summary>
+      <details className="registration-lookup">
+        <summary>{t.lookupExisting}</summary>
         {statusResult && (
           <div className="registration-status" role="status" aria-live="polite">
             <p className="registration-status-heading">
@@ -245,6 +271,9 @@ export default function Register({
       </details>
       {locked && <p className="registration-lock-note" role="status">{t.registrationLocked}</p>}
       <form
+        aria-labelledby="new-registration-title"
+        className="registration-new"
+        ref={newRegistrationRef}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -268,6 +297,8 @@ export default function Register({
           if (ok) setReview(true);
         }}
       >
+        <h2 id="new-registration-title">{t.newRegistration}</h2>
+        <p>{t.newRegistrationHint}</p>
         <fieldset className="registration-fields" aria-label={t.reg} disabled={locked}>
           <section className="registration-people-section">
             <fieldset className="registration-person-field">
