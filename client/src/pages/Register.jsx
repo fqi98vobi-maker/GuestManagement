@@ -269,163 +269,173 @@ export default function Register({
         }}
       >
         <fieldset className="registration-fields" aria-label={t.reg} disabled={locked}>
-        <h2>{t.rep}</h2>
-        <Person
-          contact
-          errors={errors[0]}
-          t={t}
-          l={l}
-          p={f.representative}
-          set={(v) => setF((o) => ({ ...o, representative: v }))}
-        />
-        <Photo
-          label={t.photo}
-          remove={t.del}
-          value={f.representative.photo}
-          hint={t.imageHint}
-          chooseLabel={t.chooseImage}
-          dropLabel={t.dropImage}
-          busyLabel={t.imageBusy}
-          set={(photo) => setF((o) => ({ ...o, representative: { ...o.representative, photo } }))}
-          onError={() => setMsg(t.err)}
-        />
-        {f.members.map((m, i) => (
-          <fieldset className="member-field" key={i}>
-            <legend>
-              {t.mem} {i + 1}
-            </legend>
-            <button
-              className="member-remove button-quiet danger"
-              type="button"
-              aria-label={`${t.removeMember} ${i + 1}`}
-              onClick={() => setF({ ...f, members: f.members.filter((_, j) => j !== i) })}
-            >
-              {t.del}
-            </button>
-            <Person errors={errors[i + 1]} t={t} l={l} p={m} set={(v) => member(i, v)} />
-          </fieldset>
-        ))}
-        <button type="button" onClick={() => setF({ ...f, members: [...f.members, blank()] })}>
-          {t.add}
-        </button>
-        <h2 className="form-section-heading">{t.stayDetails}</h2>
-        <div className="registration-stay-layout">
-          <div className="registration-stay-controls">
-            <label>
-              {t.gh}
-              <select
-                required
-                value={f.guesthouse}
-                onChange={(e) => changeHouse(e.target.value)}
-              >
-                <option value="">-</option>
-                {list.map((g) => (
-                  <option key={g._id} value={g._id} disabled={['closed', 'ended'].includes(g.status)}>
-                    {g.name[l] || g.name.en} ({t[g.status]})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="registration-date-fields">
-              <label>
-                {t.in}
-                <input
-                  required
-                  type="date"
-                  min={minCheckIn}
-                  max={house?.openTo ? previous(house.openTo) : undefined}
-                  disabled={!canPickDates}
-                  value={f.checkIn}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    setF((old) => ({
-                      ...old,
-                      checkIn: value,
-                      checkOut: old.checkOut > value ? old.checkOut : next(value),
-                    }));
-                  }}
-                />
-              </label>
-              <label>
-                {t.out}
-                <input
-                  required
-                  type="date"
-                  min={next(f.checkIn || minCheckIn)}
-                  max={house?.openTo || undefined}
-                  disabled={!canPickDates || !f.checkIn}
-                  value={f.checkOut}
-                  onChange={(e) => setF((old) => ({ ...old, checkOut: e.target.value }))}
-                />
-              </label>
-            </div>
-            <p className="booking-summary">
-              {t.nights}: {nights(f)} / {t.total}: {f.members.length + 1}
-            </p>
-          </div>
-          {house ? (
-            <article className="registration-house-preview" aria-live="polite">
-              <img
-                className="registration-house-image"
-                src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
-                alt={house.name[l] || house.name.en}
+          <section className="registration-people-section">
+            <fieldset className="registration-person-field">
+              <legend>{t.rep}</legend>
+              <Person
+                contact
+                errors={errors[0]}
+                t={t}
+                l={l}
+                p={f.representative}
+                set={(v) => setF((o) => ({ ...o, representative: v }))}
               />
-              <div className="registration-house-content">
-                <div className="registration-house-heading">
-                  <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
-                  <h3>{house.name[l] || house.name.en}</h3>
-                </div>
-                <dl className="registration-house-facts-list">
-                  <div>
-                    <dt>{t.price}</dt>
-                    <dd>{house.price ? `₩${house.price.toLocaleString()}` : t.ask}</dd>
-                  </div>
-                  {house.weekendPrice > 0 && (
-                    <div>
-                      <dt>{t.weekend}</dt>
-                      <dd>₩{house.weekendPrice.toLocaleString()}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t.capacity}</dt>
-                    <dd>{house.capacity ? house.capacity : t.ask}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.period}</dt>
-                    <dd>
-                      {house.openFrom || house.openTo
-                        ? `${house.openFrom || t.fromToday} — ${house.openTo || t.noEndDate}`
-                        : t.always}
-                    </dd>
-                  </div>
-                </dl>
-                {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
-                  <details className="registration-house-more">
-                    <summary>{t.moreAbout}</summary>
-                    {(house.summary?.[l] || house.summary?.en) && (
-                      <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
-                    )}
-                    {(house.description?.[l] || house.description?.en) && (
-                      <p>{house.description?.[l] || house.description?.en}</p>
-                    )}
-                  </details>
-                )}
-              </div>
-            </article>
-          ) : (
-            <div className="registration-house-empty" aria-live="polite">
-              <img src="/stay-visuals/stay.svg" alt="" />
-              <p>{t.chooseHousePreview}</p>
+              <Photo
+                label={t.photo}
+                remove={t.del}
+                value={f.representative.photo}
+                hint={t.imageHint}
+                chooseLabel={t.chooseImage}
+                dropLabel={t.dropImage}
+                busyLabel={t.imageBusy}
+                set={(photo) => setF((o) => ({ ...o, representative: { ...o.representative, photo } }))}
+                onError={() => setMsg(t.err)}
+              />
+            </fieldset>
+            <div className="registration-members-section">
+              {f.members.map((m, i) => (
+                <fieldset className="member-field" key={i}>
+                  <legend>
+                    {t.mem} {i + 1}
+                  </legend>
+                  <button
+                    className="member-remove button-quiet danger"
+                    type="button"
+                    aria-label={`${t.removeMember} ${i + 1}`}
+                    onClick={() => setF({ ...f, members: f.members.filter((_, j) => j !== i) })}
+                  >
+                    {t.del}
+                  </button>
+                  <Person errors={errors[i + 1]} t={t} l={l} p={m} set={(v) => member(i, v)} />
+                </fieldset>
+              ))}
+              <button type="button" onClick={() => setF({ ...f, members: [...f.members, blank()] })}>
+                {t.add}
+              </button>
             </div>
-          )}
-        </div>
-        {!auth && (
-          <label className="consent">
-            <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-            {t.consent}
-          </label>
-        )}
-        <button disabled={locked}>{t.review}</button>
+          </section>
+          <section className="registration-stay-section">
+            <h2>{t.stayDetails}</h2>
+            <div className="registration-stay-layout">
+              <div className="registration-stay-controls">
+                <label>
+                  {t.gh}
+                  <select
+                    required
+                    value={f.guesthouse}
+                    onChange={(e) => changeHouse(e.target.value)}
+                  >
+                    <option value="">-</option>
+                    {list.map((g) => (
+                      <option key={g._id} value={g._id} disabled={['closed', 'ended'].includes(g.status)}>
+                        {g.name[l] || g.name.en} ({t[g.status]})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="registration-date-fields">
+                  <label>
+                    {t.in}
+                    <input
+                      required
+                      type="date"
+                      min={minCheckIn}
+                      max={house?.openTo ? previous(house.openTo) : undefined}
+                      disabled={!canPickDates}
+                      value={f.checkIn}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setF((old) => ({
+                          ...old,
+                          checkIn: value,
+                          checkOut: old.checkOut > value ? old.checkOut : next(value),
+                        }));
+                      }}
+                    />
+                  </label>
+                  <label>
+                    {t.out}
+                    <input
+                      required
+                      type="date"
+                      min={next(f.checkIn || minCheckIn)}
+                      max={house?.openTo || undefined}
+                      disabled={!canPickDates || !f.checkIn}
+                      value={f.checkOut}
+                      onChange={(e) => setF((old) => ({ ...old, checkOut: e.target.value }))}
+                    />
+                  </label>
+                </div>
+                <p className="booking-summary">
+                  {t.nights}: {nights(f)} / {t.total}: {f.members.length + 1}
+                </p>
+              </div>
+              {house ? (
+                <article className="registration-house-preview" aria-live="polite">
+                  <img
+                    className="registration-house-image"
+                    src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
+                    alt={house.name[l] || house.name.en}
+                  />
+                  <div className="registration-house-content">
+                    <div className="registration-house-heading">
+                      <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
+                      <h3>{house.name[l] || house.name.en}</h3>
+                    </div>
+                    <dl className="registration-house-facts-list">
+                      <div>
+                        <dt>{t.price}</dt>
+                        <dd>{house.price ? `₩${house.price.toLocaleString()}` : t.ask}</dd>
+                      </div>
+                      {house.weekendPrice > 0 && (
+                        <div>
+                          <dt>{t.weekend}</dt>
+                          <dd>₩{house.weekendPrice.toLocaleString()}</dd>
+                        </div>
+                      )}
+                      <div>
+                        <dt>{t.capacity}</dt>
+                        <dd>{house.capacity ? house.capacity : t.ask}</dd>
+                      </div>
+                      <div>
+                        <dt>{t.period}</dt>
+                        <dd>
+                          {house.openFrom || house.openTo
+                            ? `${house.openFrom || t.fromToday} — ${house.openTo || t.noEndDate}`
+                            : t.always}
+                        </dd>
+                      </div>
+                    </dl>
+                    {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
+                      <details className="registration-house-more">
+                        <summary>{t.moreAbout}</summary>
+                        {(house.summary?.[l] || house.summary?.en) && (
+                          <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
+                        )}
+                        {(house.description?.[l] || house.description?.en) && (
+                          <p>{house.description?.[l] || house.description?.en}</p>
+                        )}
+                      </details>
+                    )}
+                  </div>
+                </article>
+              ) : (
+                <div className="registration-house-empty" aria-live="polite">
+                  <img src="/stay-visuals/stay.svg" alt="" />
+                  <p>{t.chooseHousePreview}</p>
+                </div>
+              )}
+            </div>
+          </section>
+          <div className="registration-submit-section">
+            {!auth && (
+              <label className="consent">
+                <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                {t.consent}
+              </label>
+            )}
+            <button disabled={locked}>{t.review}</button>
+          </div>
         </fieldset>
       </form>
     </section>

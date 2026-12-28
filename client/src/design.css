@@ -1282,12 +1282,6 @@ p {
   gap: 22px;
 }
 
-.registration-panel .form-section-heading {
-  margin: 18px 0 -8px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
 .registration-panel .registration-fields {
   display: grid;
   gap: 22px;
@@ -1296,6 +1290,12 @@ p {
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.registration-people-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
 }
 
 .registration-panel .grid {
@@ -1309,6 +1309,30 @@ p {
   border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--surface-soft);
+}
+
+.registration-panel .registration-person-field {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.registration-panel .registration-person-field > legend {
+  font-size: 1.12rem;
+}
+
+.registration-members-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+
+.registration-members-section > button {
+  justify-self: start;
 }
 
 .registration-panel legend,
@@ -1333,6 +1357,20 @@ p {
   right: 12px;
   min-height: 34px;
   padding: 5px 11px;
+}
+
+.registration-stay-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+
+.registration-stay-section > h2 {
+  margin: 0;
 }
 
 .registration-stay-layout {
@@ -1497,6 +1535,19 @@ p {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface-soft);
+}
+
+.registration-submit-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.registration-submit-section > button {
+  min-width: 180px;
+  justify-self: end;
 }
 
 .registration-lookup {
@@ -3118,6 +3169,20 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .registration-members-section {
+    padding: 12px;
+  }
+
+  .registration-stay-section {
+    padding: 16px;
+  }
+
+  .registration-members-section > button,
+  .registration-submit-section > button {
+    width: 100%;
+    justify-self: stretch;
+  }
+
   .registration-lookup form {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3293,6 +3358,11 @@ footer {
 .public-site.dark-theme .registration-panel .consent {
   border-color: var(--line);
   background: var(--surface-soft);
+}
+
+.public-site.dark-theme .registration-panel .registration-fields {
+  border: 0;
+  background: transparent;
 }
 
 .public-site.dark-theme .registration-lock-note {
