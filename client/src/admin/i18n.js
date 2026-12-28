@@ -131,12 +131,14 @@ export const T = {
 Object.assign(T.en, {
   number: 'Number', period: 'Stay', manage: 'Actions', guest: 'Guest', arrive: 'Check-ins today', leave: 'Check-outs today',
   avg: 'Average nights', board: 'Occupancy, next 14 days (guests per night)', recent: 'Recent registrations',
+  showing: 'Showing', of: 'of', previous: 'Previous', next: 'Next',
   perf: 'Performance by guesthouse', share: 'Share', none: 'No data yet',
   daily: 'Registered guests, last 30 days', monthly: 'Registered guests, last 12 months',
 });
 Object.assign(T.zh, {
   number: '登记编号', period: '住宿日期', manage: '操作', guest: '住客', arrive: '今日入住', leave: '今日退房',
   avg: '平均入住晚数', board: '未来14天入住情况（每晚人数）', recent: '最新登记',
+  showing: '显示', of: '项，共', previous: '上一页', next: '下一页',
   perf: '各民宿业绩', share: '占比', none: '暂无数据',
   daily: '近30天登记人数', monthly: '近12个月登记人数',
 });

@@ -38,21 +38,10 @@ function facilityPhotos(facility, say) {
   }));
 }
 
-function guesthouseFacilityPhotos(facilities, say) {
-  return facilities.flatMap((facility) =>
-    facilityPhotos(facility, say).map((photo) => ({
-      ...photo,
-      title: say(facility.name),
-      description: say(facility.description),
-    })),
-  );
-}
-
 function GuesthouseCard({ g, say, t, featured = false }) {
   const facilities = g.facilities || [],
     amenities = g.amenities || [],
-    facilityGallery = guesthouseFacilityPhotos(facilities, say),
-    facilitiesWithoutPhotos = facilities.filter((facility) => !facility.photos?.some(Boolean)),
+    preview = say(g.summary) || say(g.description),
     detailsHref = `#/house/${g._id}`;
   return (
     <article className={`guesthouse-card ${featured ? 'home-stay' : 'stay'}`}>
@@ -73,14 +62,23 @@ function GuesthouseCard({ g, say, t, featured = false }) {
         ) : (
           <h2 className="guesthouse-card-title"><a href={detailsHref}>{say(g.name)}</a></h2>
         )}
-        {say(g.summary) && <p className="card-summary">{say(g.summary)}</p>}
-        {say(g.description) && <p className="card-description">{say(g.description)}</p>}
+        {preview && <p className="card-summary">{preview}</p>}
         <Facts g={g} t={t} />
         {amenities.length > 0 && (
           <div className="guesthouse-card-amenities">
             <h4>{t.amen}</h4>
             <ul className="chips">
               {amenities.map((amenity, index) => <li key={index}>{say(amenity)}</li>)}
+            </ul>
+          </div>
+        )}
+        {facilities.length > 0 && (
+          <div className="guesthouse-card-amenities guesthouse-card-facility-list">
+            <h4>{t.facilities}</h4>
+            <ul className="chips">
+              {facilities.map((facility, index) => (
+                <li key={facility._id || index}>{say(facility.name)}</li>
+              ))}
             </ul>
           </div>
         )}
@@ -94,37 +92,6 @@ function GuesthouseCard({ g, say, t, featured = false }) {
           {t.viewDetails} <span aria-hidden="true">→</span>
         </a>
       </div>
-      <section className="guesthouse-card-facilities">
-        <div className="guesthouse-card-section-heading">
-          <h3>{t.facilities}</h3>
-          <span>{facilities.length}</span>
-        </div>
-        {facilityGallery.length > 0 && (
-          <div className="guesthouse-card-facility-gallery">
-            <PhotoCarousel
-              photos={facilityGallery}
-              previousLabel={t.previousPhoto}
-              nextLabel={t.nextPhoto}
-              slideLabel={t.photoNumber}
-              illustrationLabel={t.illustration}
-              showCaption
-            />
-          </div>
-        )}
-        {facilitiesWithoutPhotos.length > 0 && (
-          <div className="guesthouse-card-facility-text">
-            {facilitiesWithoutPhotos.map((facility) => (
-              <article key={facility._id}>
-                <h4>{say(facility.name)}</h4>
-                <p>{say(facility.description)}</p>
-              </article>
-            ))}
-          </div>
-        )}
-        {!facilities.length && (
-          <p className="guesthouse-card-empty">{t.noFacilities}</p>
-        )}
-      </section>
     </article>
   );
 }

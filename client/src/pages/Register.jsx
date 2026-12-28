@@ -333,6 +333,75 @@ export default function Register({
                     ))}
                   </select>
                 </label>
+              </div>
+              <div className="registration-house-preview-container">
+                <article className="registration-house-preview" key={house?._id || 'empty'} aria-live="polite">
+                  {house ? (
+                    <div className="registration-house-overview">
+                      <img
+                        className="registration-house-image"
+                        src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
+                        alt={house.name[l] || house.name.en}
+                      />
+                      <div className="registration-house-content">
+                        <div className="registration-house-heading">
+                          <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
+                          <h3>{house.name[l] || house.name.en}</h3>
+                        </div>
+                        <dl className="registration-house-facts-list">
+                          <div className="registration-house-price">
+                            <dt>{t.price}</dt>
+                            <dd>{house.price ? `₩${house.price.toLocaleString()}` : t.ask}</dd>
+                          </div>
+                          {house.weekendPrice > 0 && (
+                            <div>
+                              <dt>{t.weekend}</dt>
+                              <dd>₩{house.weekendPrice.toLocaleString()}</dd>
+                            </div>
+                          )}
+                          <div>
+                            <dt>{t.capacity}</dt>
+                            <dd>{house.capacity ? house.capacity : t.ask}</dd>
+                          </div>
+                          <div className="registration-house-period">
+                            <dt>{t.period}</dt>
+                            <dd className="registration-house-period-range">
+                              {house.openFrom || house.openTo ? (
+                                <>
+                                  <time dateTime={house.openFrom || undefined}>{house.openFrom || t.fromToday}</time>
+                                  <span className="registration-house-period-separator" aria-hidden="true">
+                                    →
+                                  </span>
+                                  <time dateTime={house.openTo || undefined}>{house.openTo || t.noEndDate}</time>
+                                </>
+                              ) : (
+                                t.always
+                              )}
+                            </dd>
+                          </div>
+                        </dl>
+                        {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
+                          <details className="registration-house-more">
+                            <summary>{t.moreAbout}</summary>
+                            {(house.summary?.[l] || house.summary?.en) && (
+                              <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
+                            )}
+                            {(house.description?.[l] || house.description?.en) && (
+                              <p>{house.description?.[l] || house.description?.en}</p>
+                            )}
+                          </details>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="registration-house-empty" aria-live="polite">
+                      <img src="/stay-visuals/stay.svg" alt="" />
+                      <p>{t.chooseHousePreview}</p>
+                    </div>
+                  )}
+                </article>
+              </div>
+              <div className="registration-stay-dates">
                 <div className="registration-date-fields">
                   <label>
                     {t.in}
@@ -370,61 +439,6 @@ export default function Register({
                   {t.nights}: {nights(f)} / {t.total}: {f.members.length + 1}
                 </p>
               </div>
-              {house ? (
-                <article className="registration-house-preview" aria-live="polite">
-                  <img
-                    className="registration-house-image"
-                    src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
-                    alt={house.name[l] || house.name.en}
-                  />
-                  <div className="registration-house-content">
-                    <div className="registration-house-heading">
-                      <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
-                      <h3>{house.name[l] || house.name.en}</h3>
-                    </div>
-                    <dl className="registration-house-facts-list">
-                      <div>
-                        <dt>{t.price}</dt>
-                        <dd>{house.price ? `₩${house.price.toLocaleString()}` : t.ask}</dd>
-                      </div>
-                      {house.weekendPrice > 0 && (
-                        <div>
-                          <dt>{t.weekend}</dt>
-                          <dd>₩{house.weekendPrice.toLocaleString()}</dd>
-                        </div>
-                      )}
-                      <div>
-                        <dt>{t.capacity}</dt>
-                        <dd>{house.capacity ? house.capacity : t.ask}</dd>
-                      </div>
-                      <div>
-                        <dt>{t.period}</dt>
-                        <dd>
-                          {house.openFrom || house.openTo
-                            ? `${house.openFrom || t.fromToday} — ${house.openTo || t.noEndDate}`
-                            : t.always}
-                        </dd>
-                      </div>
-                    </dl>
-                    {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
-                      <details className="registration-house-more">
-                        <summary>{t.moreAbout}</summary>
-                        {(house.summary?.[l] || house.summary?.en) && (
-                          <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
-                        )}
-                        {(house.description?.[l] || house.description?.en) && (
-                          <p>{house.description?.[l] || house.description?.en}</p>
-                        )}
-                      </details>
-                    )}
-                  </div>
-                </article>
-              ) : (
-                <div className="registration-house-empty" aria-live="polite">
-                  <img src="/stay-visuals/stay.svg" alt="" />
-                  <p>{t.chooseHousePreview}</p>
-                </div>
-              )}
             </div>
           </section>
           <div className="registration-submit-section">

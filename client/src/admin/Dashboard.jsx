@@ -8,12 +8,20 @@ import { Area, Columns, Donut } from './charts.jsx';
 const shift = (n) => new Date(Date.parse(today) + n * 86_400_000).toISOString().slice(0, 10);
 const size = (r) => r.members.length + 1;
 const total = (rows) => rows.reduce((a, r) => a + size(r), 0);
+const PAGE_SIZE = 10;
 
 export function Dashboard({ l, list }) {
   const t = T[l];
   const [f, setF] = useState({ guesthouse: '', from: '', to: '' }),
     [data, setData] = useState(),
-    [msg, setMsg] = useState('');
+    [msg, setMsg] = useState(''),
+    [boardPage, setBoardPage] = useState(0),
+    [perfPage, setPerfPage] = useState(0);
+  const changeFilter = (key, value) => {
+    setF((current) => ({ ...current, [key]: value }));
+    setBoardPage(0);
+    setPerfPage(0);
+  };
   useEffect(() => {
     let live = true; // 늦게 도착한 이전 응답은 버림
     Promise.all([api('/admin/stats?' + new URLSearchParams(f)), api('/admin/registrations')]).then(
@@ -31,14 +39,19 @@ export function Dashboard({ l, list }) {
   if (!data) return <p>{msg}</p>;
   const { s, all } = data;
   const name = (g) => g?.name[l] || g?.name.en || '?';
-  const mine = all.filter((r) => r.status !== 'cancelled' && !f.guesthouse || r.guesthouse?._id === f.guesthouse);
+  const mine = all.filter((r) => r.status !== 'cancelled' && (!f.guesthouse || r.guesthouse?._id === f.guesthouse));
   const rows = mine.filter((r) => (!f.from || r.checkIn >= f.from) && (!f.to || r.checkIn <= f.to));
   const houses = list.filter((g) => !f.guesthouse || g._id === f.guesthouse);
   const days = Array.from({ length: 14 }, (_, i) => shift(i));
-  const board = houses.map((g) => [
-    g,
-    days.map((d) => total(mine.filter((r) => r.guesthouse?._id === g._id && r.checkIn <= d && d < r.checkOut))),
-  ]);
+  const occupancy = new Map(houses.map((g) => [g._id, Array(days.length).fill(0)]));
+  for (const r of mine) {
+    const cells = occupancy.get(r.guesthouse?._id);
+    if (!cells) continue;
+    days.forEach((d, i) => {
+      if (r.checkIn <= d && d < r.checkOut) cells[i] += size(r);
+    });
+  }
+  const board = houses.map((g) => [g, occupancy.get(g._id)]);
   const peak = Math.max(1, ...board.flatMap((b) => b[1]));
   const daily = Array.from({ length: 30 }, (_, i) => shift(i - 29)).map((d) => [d.slice(5), s.daily[d] || 0]);
   const [year, month] = today.split('-').map(Number);
@@ -50,12 +63,42 @@ export function Dashboard({ l, list }) {
     const x = Object.entries(o).sort((a, b) => b[1] - a[1]);
     return x.length > 6 ? [...x.slice(0, 5), [t.other, x.slice(5).reduce((a, r) => a + r[1], 0)]] : x;
   };
+  const byHouse = new Map(houses.map((g) => [g._id, []]));
+  for (const r of rows) byHouse.get(r.guesthouse?._id)?.push(r);
   const perf = houses
     .map((g) => {
-      const x = rows.filter((r) => r.guesthouse?._id === g._id);
+      const x = byHouse.get(g._id) || [];
       return { g, groups: x.length, guests: total(x), nights: x.reduce((a, r) => a + nights(r), 0) };
     })
+    .filter((p) => p.groups > 0)
     .sort((a, b) => b.guests - a.guests);
+  const guestHouseData =
+    perf.length > 6
+      ? [...perf.slice(0, 5).map((p) => [name(p.g), p.guests]), [t.other, perf.slice(5).reduce((sum, p) => sum + p.guests, 0)]]
+      : perf.map((p) => [name(p.g), p.guests]);
+  const visibleBoardPage = Math.min(boardPage, Math.max(0, Math.ceil(board.length / PAGE_SIZE) - 1));
+  const visiblePerfPage = Math.min(perfPage, Math.max(0, Math.ceil(perf.length / PAGE_SIZE) - 1));
+  const pageRows = (items, page) => items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const pager = (page, count, setPage) => {
+    const pages = Math.ceil(count / PAGE_SIZE);
+    if (pages <= 1) return null;
+    return (
+      <div className="dash-pagination" aria-label={l === 'en' ? 'Table pages' : '表格分页'}>
+        <span>
+          {t.showing} {page * PAGE_SIZE + 1}-{Math.min((page + 1) * PAGE_SIZE, count)} {t.of} {count}
+        </span>
+        <div className="dash-pagination-controls">
+          <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
+            {t.previous}
+          </button>
+          <span>{page + 1} / {pages}</span>
+          <button type="button" disabled={page + 1 === pages} onClick={() => setPage(page + 1)}>
+            {t.next}
+          </button>
+        </div>
+      </div>
+    );
+  };
   const money = (x) => `₩${x.toLocaleString()}`;
   const revenue = (x) => x.reduce((a, r) => a + (r.amount || 0), 0);
   const booked = rows.filter((r) => ['confirmed', 'checkedIn'].includes(r.status));
@@ -98,11 +141,11 @@ export function Dashboard({ l, list }) {
       </header>
       <p role="alert">{msg}</p>
       <div className="toolbar report-filters">
-        <Houses all list={list} l={l} t={t} value={f.guesthouse} set={(v) => setF({ ...f, guesthouse: v })} />
+        <Houses all list={list} l={l} t={t} value={f.guesthouse} set={(v) => changeFilter('guesthouse', v)} />
         {['from', 'to'].map((k) => (
           <label key={k}>
             {t[k]}
-            <input type="date" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+            <input type="date" value={f[k]} onChange={(e) => changeFilter(k, e.target.value)} />
           </label>
         ))}
         <a className="cta" href={xlsx('stats', f)}>
@@ -130,7 +173,12 @@ export function Dashboard({ l, list }) {
                 </tr>
               </thead>
               <tbody>
-                {board.map(([g, cells]) => (
+                {!board.length && (
+                  <tr>
+                    <td colSpan={days.length + 1} className="table-empty">{t.none}</td>
+                  </tr>
+                )}
+                {pageRows(board, visibleBoardPage).map(([g, cells]) => (
                   <tr key={g._id}>
                     <td>{name(g)}</td>
                     {cells.map((n, i) => (
@@ -143,6 +191,7 @@ export function Dashboard({ l, list }) {
               </tbody>
             </table>
           </div>
+          {pager(visibleBoardPage, board.length, setBoardPage)}
         </Card>
         <Card title={t.sales} wide>
           <Columns data={sales} color="#a78bfa" />
@@ -151,7 +200,7 @@ export function Dashboard({ l, list }) {
           <Area data={monthly} />
         </Card>
         <Card title={t.houseGuests}>
-          <Donut data={perf.map((p) => [name(p.g), p.guests])} empty={t.none} />
+          <Donut data={guestHouseData} empty={t.none} />
         </Card>
         <Card title={t.daily} wide>
           <Columns data={daily} />
@@ -176,7 +225,12 @@ export function Dashboard({ l, list }) {
                 </tr>
               </thead>
               <tbody>
-                {perf.map((p) => (
+                {!perf.length && (
+                  <tr>
+                    <td colSpan={5} className="table-empty">{t.none}</td>
+                  </tr>
+                )}
+                {pageRows(perf, visiblePerfPage).map((p) => (
                   <tr key={p.g._id}>
                     <td>{name(p.g)}</td>
                     <td>{p.groups}</td>
@@ -188,6 +242,7 @@ export function Dashboard({ l, list }) {
               </tbody>
             </table>
           </div>
+          {pager(visiblePerfPage, perf.length, setPerfPage)}
         </Card>
         <Card title={t.recent} wide>
           <div className="scroll">

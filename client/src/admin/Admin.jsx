@@ -576,7 +576,11 @@ export default function Admin({ l, toggle }) {
                 <div className="cards property-grid">
                   {list.map((g) => (
                     <article className="property-card" key={g._id}>
-                      {g.coverPhoto && <img className="admin-cover" src={url(g.coverPhoto)} alt="" />}
+                      <img
+                        className="admin-cover"
+                        src={g.coverPhoto ? url(g.coverPhoto) : '/stay-visuals/stay.svg'}
+                        alt={g.coverPhoto ? (g.name[l] || g.name.en) : ''}
+                      />
                       <div className="property-copy">
                       <span className={`badge ${g.status || 'open'}`}>{l === 'en' ? (g.status === 'closed' ? 'Closed' : g.status === 'ended' ? 'Season ended' : g.status === 'full' ? 'Full' : 'Accepting') : (g.status === 'closed' ? '暂停登记' : g.status === 'ended' ? '营业结束' : g.status === 'full' ? '已满' : '可登记')}</span>
                       <h2>{g.name[l] || g.name.en}</h2>
