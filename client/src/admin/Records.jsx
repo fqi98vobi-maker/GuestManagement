@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { T } from './i18n.js';
 import { Houses, xlsx } from './shared.jsx';
 
-export function Records({ l, list, guests, notify }) {
+export function Records({ l, list, guests, notify, refreshPendingCount }) {
   const t = T[l];
   const [rows, setRows] = useState([]),
     [q, setQ] = useState(''),
@@ -11,7 +11,8 @@ export function Records({ l, list, guests, notify }) {
     [f, setF] = useState(null),
     [logs, setLogs] = useState([]),
     [ask, setAsk] = useState(''),
-    [msg, setMsg] = useState('');
+    [msg, setMsg] = useState(''),
+    [bulkBusy, setBulkBusy] = useState(false);
   const [sel, setSel] = useState([]),
     [range, setRange] = useState({ from: '', to: '' }),
     [sheet, setSheet] = useState(null);
@@ -21,6 +22,18 @@ export function Records({ l, list, guests, notify }) {
   }, []);
   const has = (...v) => v.join(' ').toLowerCase().includes(q.toLowerCase());
   const shown = rows.filter((r) => !house || r.guesthouse?._id === house);
+  const matches = (r) =>
+    has(r.number, r.representative.email, r.representative.phone, r.representative.fullName, ...r.members.map((m) => m.fullName));
+  const registrationRows = shown.filter(matches);
+  const pendingRows = registrationRows.filter((r) => (r.status || 'pending') === 'pending');
+  const pendingSelected = pendingRows.filter((r) => sel.includes(r._id));
+  const allPendingSelected = pendingRows.length > 0 && pendingRows.every((r) => sel.includes(r._id));
+  function togglePendingSelection() {
+    const ids = new Set(pendingRows.map((r) => r._id));
+    setSel((current) =>
+      allPendingSelected ? current.filter((id) => !ids.has(id)) : [...new Set([...current, ...ids])],
+    );
+  }
   const open = async (r) => {
     setMsg('');
     setLogs([]);
@@ -48,6 +61,7 @@ export function Records({ l, list, guests, notify }) {
       await api(`/admin/registrations/${id}/status`, { method: 'PATCH', body: { status } });
       setMsg('');
       await load();
+      await refreshPendingCount();
       notify(
         status === 'confirmed'
           ? t.registrationConfirmed
@@ -59,6 +73,23 @@ export function Records({ l, list, guests, notify }) {
       setMsg(e.status === 409 ? t.dup : t.err);
     }
   }
+  async function approveSelected() {
+    const ids = pendingSelected.map((r) => r._id);
+    if (!ids.length || bulkBusy) return;
+    setBulkBusy(true);
+    try {
+      await api('/admin/registrations/bulk-confirm', { method: 'PATCH', body: { ids } });
+      setSel((current) => current.filter((id) => !ids.includes(id)));
+      setMsg('');
+      await load();
+      await refreshPendingCount();
+      notify(t.bulkConfirmed(ids.length));
+    } catch (e) {
+      setMsg(e.status === 409 ? t.bulkConflict : t.err);
+    } finally {
+      setBulkBusy(false);
+    }
+  }
   async function remove(id) {
     if (ask !== id) return setAsk(id);
     try {
@@ -66,6 +97,7 @@ export function Records({ l, list, guests, notify }) {
       setAsk('');
       setSel((s) => s.filter((x) => x !== id));
       await load();
+      await refreshPendingCount();
       notify(t.registrationDeleted);
     } catch {
       setMsg(t.err);
@@ -228,19 +260,31 @@ export function Records({ l, list, guests, notify }) {
               </label>
             ))}
           </div>
-          <p>
-            <a className="cta" href={xlsx('registrations', { ...range, guesthouse: house })}>
-              Excel
-            </a>{' '}
-            <a className="cta" href={xlsx('registrations', { ...range, guesthouse: house, split: 1 })}>
-              {t.split}
-            </a>{' '}
-            {sel.length > 0 && (
-              <a className="cta" href={xlsx('registrations', { ids: sel.join(',') })}>
-                {t.selected} ({sel.length})
+          <div className="records-actions">
+            <div className="records-bulk-actions">
+              <button type="button" disabled={!pendingRows.length || bulkBusy} onClick={togglePendingSelection}>
+                {allPendingSelected ? t.deselectPending : t.selectPending} ({pendingRows.length})
+              </button>
+              {!!pendingSelected.length && (
+                <button type="button" className="cta" disabled={bulkBusy} onClick={approveSelected}>
+                  {t.approveSelected} ({pendingSelected.length})
+                </button>
+              )}
+            </div>
+            <p className="records-export-actions">
+              <a className="cta" href={xlsx('registrations', { ...range, guesthouse: house })}>
+                Excel
               </a>
-            )}
-          </p>
+              <a className="cta" href={xlsx('registrations', { ...range, guesthouse: house, split: 1 })}>
+                {t.split}
+              </a>
+              {sel.length > 0 && (
+                <a className="cta" href={xlsx('registrations', { ids: sel.join(',') })}>
+                  {t.selected} ({sel.length})
+                </a>
+              )}
+            </p>
+          </div>
         </>
       )}
       <div className="scroll">
@@ -273,17 +317,7 @@ export function Records({ l, list, guests, notify }) {
                       ),
                   ),
                 )
-              : shown
-                  .filter((r) =>
-                    has(
-                      r.number,
-                      r.representative.email,
-                      r.representative.phone,
-                      r.representative.fullName,
-                      ...r.members.map((m) => m.fullName),
-                    ),
-                  )
-                  .map((r) => (
+              : registrationRows.map((r) => (
                     <tr key={r._id}>
                       <td>
                         <input
@@ -291,7 +325,11 @@ export function Records({ l, list, guests, notify }) {
                           aria-label={r.number}
                           checked={sel.includes(r._id)}
                           onChange={(e) =>
-                            setSel(e.target.checked ? [...sel, r._id] : sel.filter((x) => x !== r._id))
+                            setSel((current) =>
+                              e.target.checked
+                                ? [...new Set([...current, r._id])]
+                                : current.filter((x) => x !== r._id),
+                            )
                           }
                         />{' '}
                         {r.number}

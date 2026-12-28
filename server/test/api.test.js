@@ -86,14 +86,13 @@ ok(
 );
 ok('resubmit same', (await call('/registrations', 'POST', base)).d.number === r.d.number);
 ok('overlap rejected', (await call('/registrations', 'POST', { ...base, submissionId: 's2' })).s === 409);
-ok(
-  'later stay ok',
-  (await call(
-    '/registrations',
-    'POST',
-    { ...base, submissionId: 's3', checkIn: day(3), checkOut: day(4) },
-  )).s === 201,
-);
+const later = await call('/registrations', 'POST', {
+  ...base,
+  submissionId: 's3',
+  checkIn: day(3),
+  checkOut: day(4),
+});
+ok('later stay ok', later.s === 201);
 ok(
   'past rejected',
   (await call('/registrations', 'POST', { ...base, submissionId: 's4', checkIn: day(-2) })).s === 400,
@@ -128,13 +127,27 @@ ok(
     emailChange.d.status === 'pending',
 );
 ok(
-  'administrator approves registration',
-  (await call(`/admin/registrations/${r.d._id}/status`, 'PATCH', { status: 'confirmed' })).s === 204 &&
-    (await Registration.findById(r.d._id)).status === 'confirmed',
+  'bulk approval rejects duplicate IDs',
+  (await call('/admin/registrations/bulk-confirm', 'PATCH', { ids: [r.d._id, r.d._id] })).s === 400,
+);
+const bulk = await call('/admin/registrations/bulk-confirm', 'PATCH', { ids: [r.d._id, later.d._id] });
+ok(
+  'administrator approves selected registrations',
+  bulk.s === 204 &&
+    (await Registration.findById(r.d._id)).status === 'confirmed' &&
+    (await Registration.findById(later.d._id)).status === 'confirmed',
 );
 ok(
-  'pending count decreases after approval',
-  (await call('/admin/registrations/pending-count')).d.count === 1,
+  'bulk approval writes per-registration audit history',
+  (await AuditLog.countDocuments({ registration: { $in: [r.d._id, later.d._id] }, 'changes.field': 'status' })) === 2,
+);
+ok(
+  'pending count decreases after bulk approval',
+  (await call('/admin/registrations/pending-count')).d.count === 0,
+);
+ok(
+  'bulk approval rejects registrations that are no longer pending',
+  (await call('/admin/registrations/bulk-confirm', 'PATCH', { ids: [r.d._id, later.d._id] })).s === 409,
 );
 const lockedEdit = await call('/registrations', 'PUT', {
   ...base,
@@ -153,6 +166,12 @@ ok(
 );
 const s = (await call('/admin/stats')).d;
 ok('stats', s.groups === 2 && s.guests === 4 && s.upcoming === 4);
+ok(
+  'guest trend stats use check-in dates',
+  s.daily[day(1)] === 2 &&
+    s.daily[day(3)] === 2 &&
+    Object.values(s.monthly).reduce((sum, guests) => sum + guests, 0) === 4,
+);
 ok('excel', (await call('/admin/export/registrations?split=1')).s === 200);
 ok('stats excel', (await call('/admin/export/stats')).s === 200);
 ok('retention settings', (await call('/settings')).d.retentionDays === 5);

@@ -8,6 +8,7 @@ import { unavailable, queue } from '../../services/availability.js';
 import { update, locks } from '../../services/registration.js';
 
 export const router = Router();
+const MAX_BULK_CONFIRM = 500;
 
 router.get('/registrations', async (req, res) =>
   res.json(
@@ -20,6 +21,42 @@ router.get('/registrations', async (req, res) =>
 );
 router.get('/registrations/pending-count', async (_req, res) =>
   res.json({ count: await Registration.countDocuments({ status: 'pending' }) }),
+);
+router.patch(
+  '/registrations/bulk-confirm',
+  queue(async (req, res) => {
+    const { ids } = req.body || {};
+    if (
+      !Array.isArray(ids) ||
+      !ids.length ||
+      ids.length > MAX_BULK_CONFIRM ||
+      ids.some((id) => typeof id !== 'string' || !mongoose.isValidObjectId(id)) ||
+      new Set(ids).size !== ids.length
+    )
+      return fail(res, 400, 'INVALID_INPUT');
+    const docs = await Registration.find({ _id: { $in: ids } });
+    if (docs.length !== ids.length) return fail(res, 404, 'NOT_FOUND');
+    if (docs.some((doc) => doc.status !== 'pending')) return fail(res, 409, 'LOCKED');
+    const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
+    const ordered = ids.map((id) => byId.get(id));
+    const result = await Registration.updateMany(
+      { _id: { $in: ids }, status: 'pending' },
+      { $set: { status: 'confirmed' } },
+    );
+    if (result.modifiedCount !== ids.length) {
+      await Registration.updateMany({ _id: { $in: ids }, status: 'confirmed' }, { $set: { status: 'pending' } });
+      return fail(res, 409, 'LOCKED');
+    }
+    await AuditLog.insertMany(
+      ordered.map((doc) => ({
+        registration: doc._id,
+        admin: req.admin._id,
+        changes: [{ field: 'status', before: 'pending', after: 'confirmed' }],
+      })),
+    );
+    res.status(204).end();
+    ordered.forEach((doc) => notify(doc, 'confirmed'));
+  }),
 );
 router.get('/registrations/:id/logs', async (req, res) =>
   mongoose.isValidObjectId(req.params.id)

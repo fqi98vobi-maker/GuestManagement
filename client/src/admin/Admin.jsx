@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, upload, url } from '../api.js';
 import { uid } from '../utils.js';
 import { Dashboard } from './Dashboard.jsx';
@@ -308,6 +308,18 @@ export default function Admin({ l, toggle }) {
     [tab, setTab] = useState('dash');
   const accountMenuRef = useRef(null);
   const load = () => api('/guesthouses').then(setList);
+  const refreshPendingCount = useCallback(
+    (isActive = () => true) =>
+      api('/admin/registrations/pending-count').then(
+        ({ count }) => {
+          if (isActive()) setPendingCount(count);
+        },
+        () => {
+          if (isActive()) setMsg(t.err);
+        },
+      ),
+    [t.err],
+  );
   useEffect(() => {
     api('/admin/auth/me').then(setMe, () => setMe(null));
     load();
@@ -315,18 +327,14 @@ export default function Admin({ l, toggle }) {
   useEffect(() => {
     if (!me) return;
     let active = true;
-    const refresh = () =>
-      api('/admin/registrations/pending-count').then(
-        ({ count }) => active && setPendingCount(count),
-        () => active && setMsg(t.err),
-      );
+    const refresh = () => refreshPendingCount(() => active);
     refresh();
     const timer = setInterval(refresh, 30_000);
     return () => {
       active = false;
       clearInterval(timer);
     };
-  }, [!!me, l]);
+  }, [!!me, l, refreshPendingCount]);
   useEffect(() => {
     localStorage.setItem('guesthouse-admin-theme', theme);
   }, [theme]);
@@ -559,7 +567,14 @@ export default function Admin({ l, toggle }) {
             </nav>
             {tab === 'dash' && <Dashboard l={l} list={list} />}
             {(tab === 'regs' || tab === 'guests') && (
-                <Records key={tab} l={l} list={list} guests={tab === 'guests'} notify={notify} />
+                <Records
+                  key={tab}
+                  l={l}
+                  list={list}
+                  guests={tab === 'guests'}
+                  notify={notify}
+                  refreshPendingCount={refreshPendingCount}
+                />
             )}
             {tab === 'settings' && me.owner && <Settings l={l} theme={theme} setTheme={setTheme} notify={notify} />}
             {tab === 'users' && me.owner && <Users l={l} notify={notify} />}

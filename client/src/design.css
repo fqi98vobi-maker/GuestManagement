@@ -2341,6 +2341,28 @@ p {
   flex: 1 1 240px;
 }
 
+.admin .records-actions,
+.admin .records-bulk-actions,
+.admin .records-export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin .records-actions {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+
+.admin .records-export-actions {
+  margin: 0;
+}
+
+.admin .records-bulk-actions button {
+  min-height: 42px;
+}
+
 .admin .kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2570,10 +2592,50 @@ p {
   text-align: center;
 }
 
+.admin .dash .board tbody tr,
+.admin .dash .dash-performance tbody tr {
+  height: 46px;
+}
+
+.admin .dash .dash-placeholder td {
+  height: 46px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.admin .dash .dash-performance tbody td:first-child {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .admin .columns {
+  flex: 1 0 auto;
   height: 210px;
   align-items: stretch;
   gap: 7px;
+}
+
+.admin .columns-scroll {
+  overflow-x: auto;
+}
+
+.admin .columns-frame {
+  display: flex;
+  width: 100%;
+}
+
+.admin .columns-axis {
+  display: flex;
+  flex: 0 0 64px;
+  height: 210px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 18px 6px 20px 0;
+  color: var(--muted);
+  font-size: 0.68rem;
 }
 
 .admin .columns > div {
@@ -2606,8 +2668,101 @@ p {
 }
 
 .admin .area text {
-  fill: #77837a;
+  fill: var(--muted);
   font-size: 10px;
+}
+
+.admin .chart-description {
+  margin: -8px 0 14px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.admin .chart-details {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.admin .chart-details summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.admin .chart-details-scroll {
+  max-height: 280px;
+  margin-top: 8px;
+  overflow: auto;
+}
+
+.admin .chart-details table {
+  width: 100%;
+}
+
+.admin .chart-details th:last-child,
+.admin .chart-details td:last-child {
+  text-align: right;
+}
+
+.admin .chart-total {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.admin .guesthouse-bar-list {
+  display: grid;
+  max-height: 360px;
+  gap: 13px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.admin .guesthouse-bar {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.admin .guesthouse-bar-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.83rem;
+}
+
+.admin .guesthouse-bar-heading span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin .guesthouse-bar-heading b {
+  flex: 0 0 auto;
+  color: var(--text);
+}
+
+.admin .guesthouse-bar-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line);
+}
+
+.admin .guesthouse-bar-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.admin .guesthouse-bar small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-align: right;
 }
 
 .admin .donut > div {
@@ -2615,7 +2770,7 @@ p {
 }
 
 .admin .donut li {
-  color: #59655d;
+  color: var(--muted);
   font-size: 0.84rem;
 }
 
@@ -3351,6 +3506,20 @@ footer {
 
   .admin .toolbar .cta {
     width: 100%;
+  }
+
+  .admin .records-actions {
+    align-items: stretch;
+  }
+
+  .admin .records-bulk-actions,
+  .admin .records-export-actions {
+    width: 100%;
+  }
+
+  .admin .records-bulk-actions button,
+  .admin .records-export-actions .cta {
+    flex: 1 1 auto;
   }
 
   .admin .user-form {

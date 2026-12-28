@@ -31,7 +31,7 @@ export async function stats({ guesthouse, from, to }) {
   }
   for (const r of rows) {
     const house = r.guesthouse?.name.en ?? '?',
-      date = kst(r.createdAt);
+      date = r.checkIn;
     out.guests += size(r);
     add(out.houseGroups, house, 1);
     add(out.houseGuests, house, size(r));
