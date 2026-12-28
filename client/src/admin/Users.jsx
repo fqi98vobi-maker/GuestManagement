@@ -7,7 +7,7 @@ const W = {
   zh: ['姓名', '邮箱', '密码（至少10位）', '添加用户', '删除', '确认删除', '总管理员', '员工', '请输入姓名、有效邮箱和至少10位的密码。', '该邮箱已被使用。'],
 };
 
-export function Users({ l }) {
+export function Users({ l, notify }) {
   const w = W[l];
   const [list, setList] = useState([]),
     [msg, setMsg] = useState(''),
@@ -23,9 +23,20 @@ export function Users({ l }) {
       await api('/admin/users', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
       form.reset();
       setMsg('');
+      notify(T[l].userAdded);
       load();
     } catch (err) {
       setMsg(err.status === 409 ? w[9] : w[8]);
+    }
+  }
+  async function remove(id) {
+    try {
+      await api(`/admin/users/${id}`, { method: 'DELETE' });
+      setAsk('');
+      await load();
+      notify(T[l].userDeleted);
+    } catch {
+      setMsg(w[8]);
     }
   }
   return (
@@ -58,13 +69,7 @@ export function Users({ l }) {
                 <td>{u.key === 'super' ? w[6] : w[7]}</td>
                 <td>
                   {u.key !== 'super' && (
-                    <button
-                      onClick={() =>
-                        ask === u._id
-                          ? api(`/admin/users/${u._id}`, { method: 'DELETE' }).then(load, () => setMsg(w[8]))
-                          : setAsk(u._id)
-                      }
-                    >
+                    <button onClick={() => (ask === u._id ? remove(u._id) : setAsk(u._id))}>
                       {ask === u._id ? w[5] : w[4]}
                     </button>
                   )}

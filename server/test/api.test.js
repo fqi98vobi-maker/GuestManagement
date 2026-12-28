@@ -84,12 +84,6 @@ ok(
   'pending count includes new registrations',
   (await call('/admin/registrations/pending-count')).d.count === 1,
 );
-ok(
-  'administrator approves registration',
-  (await call(`/admin/registrations/${r.d._id}/status`, 'PATCH', { status: 'confirmed' })).s === 204 &&
-    (await Registration.findById(r.d._id)).status === 'confirmed',
-);
-ok('pending count clears after approval', (await call('/admin/registrations/pending-count')).d.count === 0);
 ok('resubmit same', (await call('/registrations', 'POST', base)).d.number === r.d.number);
 ok('overlap rejected', (await call('/registrations', 'POST', { ...base, submissionId: 's2' })).s === 409);
 ok(
@@ -133,6 +127,20 @@ ok(
     emailChange.d.representative.email === 'changed@example.com' &&
     emailChange.d.status === 'pending',
 );
+ok(
+  'administrator approves registration',
+  (await call(`/admin/registrations/${r.d._id}/status`, 'PATCH', { status: 'confirmed' })).s === 204 &&
+    (await Registration.findById(r.d._id)).status === 'confirmed',
+);
+ok(
+  'pending count decreases after approval',
+  (await call('/admin/registrations/pending-count')).d.count === 1,
+);
+const lockedEdit = await call('/registrations', 'PUT', {
+  ...base,
+  auth: { ...auth, email: 'changed@example.com' },
+});
+ok('confirmed registration cannot be edited by guest', lockedEdit.s === 409 && lockedEdit.d.error === 'LOCKED');
 ok(
   'admin edit',
   (await call('/admin/registrations/' + r.d._id, 'PUT', { ...base, members: base.members })).s === 204,

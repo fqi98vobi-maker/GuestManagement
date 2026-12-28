@@ -55,6 +55,13 @@ export const T = {
     print: 'Print / PDF',
     split: 'Excel (sheet per guesthouse)',
     selected: 'Excel selected',
+    registrationSaved: 'Registration updated.',
+    registrationConfirmed: 'Registration confirmed.',
+    registrationCancelled: 'Registration cancelled.',
+    registrationDeleted: 'Registration deleted.',
+    statusUpdated: 'Registration status updated.',
+    userAdded: 'Admin user added.',
+    userDeleted: 'Admin user deleted.',
   },
   zh: {
     overview: '经营概览',
@@ -112,6 +119,13 @@ export const T = {
     print: '打印 / PDF',
     split: 'Excel（按民宿分表）',
     selected: '导出所选 Excel',
+    registrationSaved: '登记已更新。',
+    registrationConfirmed: '登记已确认。',
+    registrationCancelled: '登记已取消。',
+    registrationDeleted: '登记已删除。',
+    statusUpdated: '登记状态已更新。',
+    userAdded: '管理员用户已添加。',
+    userDeleted: '管理员用户已删除。',
   },
 };
 Object.assign(T.en, {

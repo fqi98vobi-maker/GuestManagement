@@ -1250,6 +1250,25 @@ p {
   box-shadow: var(--shadow);
 }
 
+.registration-panel {
+  width: min(calc(100% - 40px), 1080px);
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.registration-page-heading {
+  margin-bottom: 26px;
+}
+
+.registration-panel .registration-page-heading h1 {
+  margin: 0;
+}
+
+.registration-page-heading .approval-note {
+  max-width: 720px;
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
 .panel h1 {
   margin-bottom: 24px;
 }
@@ -1267,6 +1286,16 @@ p {
   margin: 18px 0 -8px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
+}
+
+.registration-panel .registration-fields {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .registration-panel .grid {
@@ -1287,6 +1316,171 @@ p {
   padding: 0 8px;
   color: var(--text);
   font-weight: 650;
+}
+
+.registration-panel .member-field {
+  position: relative;
+  padding-top: 24px;
+}
+
+.registration-panel .member-field legend {
+  max-width: calc(100% - 118px);
+}
+
+.registration-panel .member-remove {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  min-height: 34px;
+  padding: 5px 11px;
+}
+
+.registration-stay-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.12fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.registration-stay-controls {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.registration-date-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.registration-house-preview,
+.registration-house-empty {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+
+.registration-house-preview {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.78fr) minmax(0, 1.35fr);
+  align-content: start;
+  gap: 17px;
+  padding: 15px;
+}
+
+.registration-house-image {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  max-height: 250px;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.registration-house-content {
+  min-width: 0;
+}
+
+.registration-house-heading {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.registration-house-heading h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.registration-house-facts-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+}
+
+.registration-house-facts-list > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.registration-house-facts-list dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.registration-house-facts-list dd {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.registration-house-more {
+  margin-top: 11px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.registration-house-more summary {
+  color: var(--accent-strong);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.registration-house-more p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.registration-house-more .registration-house-summary {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.registration-house-empty {
+  display: grid;
+  min-height: 220px;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.registration-house-empty img {
+  width: min(150px, 42%);
+  opacity: 0.78;
+}
+
+.registration-house-empty p {
+  max-width: 250px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.registration-lock-note {
+  margin: -10px 0 18px;
+  padding: 13px 16px;
+  border: 1px solid #d7b76a;
+  border-radius: 11px;
+  background: #fff8e8;
+  color: #71571f;
 }
 
 .registration-panel .booking-summary {
@@ -1429,6 +1623,62 @@ p {
   overflow-wrap: anywhere;
 }
 
+.registration-review {
+  display: grid;
+  gap: 0;
+}
+
+.registration-review-heading {
+  margin-bottom: 14px;
+}
+
+.registration-review-heading h1 {
+  margin-bottom: 8px;
+}
+
+.registration-review-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.registration-review-card {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface-soft);
+}
+
+.registration-review .ticket {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.registration-review .ticket .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0 18px;
+  margin: 16px 0;
+}
+
+.registration-review .ticket .facts > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.registration-review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.registration-review-actions p {
+  margin: 0 auto 0 0;
+  color: var(--muted);
+}
+
 .public-site footer {
   width: min(100%, 1240px);
   margin: 0 auto;
@@ -1440,6 +1690,49 @@ p {
 .admin {
   min-height: 100vh;
   background: var(--bg);
+}
+
+.admin-toast {
+  position: fixed;
+  z-index: 5000;
+  right: clamp(16px, 4vw, 32px);
+  bottom: clamp(16px, 4vh, 32px);
+  display: flex;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 13px 14px 13px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid #43875d;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 52px #1a2a1d2b;
+  animation: admin-toast-in 0.22s ease-out both;
+}
+
+.admin-toast.error {
+  border-left-color: var(--danger);
+}
+
+.admin-toast button {
+  display: grid;
+  width: 30px;
+  min-height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+@keyframes admin-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .admin main.app {
@@ -2821,6 +3114,10 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .registration-stay-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .registration-lookup form {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2998,6 +3295,12 @@ footer {
   background: var(--surface-soft);
 }
 
+.public-site.dark-theme .registration-lock-note {
+  border-color: #6a5736;
+  background: #392f1d;
+  color: #e8c781;
+}
+
 .public-site.dark-theme .registration-lookup summary {
   color: #a1d2ad;
 }
@@ -3093,6 +3396,34 @@ footer {
 
 .public-site.dark-theme .map {
   border-color: var(--line);
+}
+
+@media (max-width: 760px) {
+  .registration-review-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .registration-review-actions p {
+    margin: 0 0 4px;
+  }
+
+  .registration-panel {
+    width: calc(100% - 24px);
+    padding: 22px 17px;
+  }
+}
+
+@media (max-width: 520px) {
+  .registration-house-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .registration-house-image {
+    min-height: 0;
+    max-height: 210px;
+    aspect-ratio: 16 / 9;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

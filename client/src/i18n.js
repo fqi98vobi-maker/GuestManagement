@@ -11,11 +11,14 @@ export const T = {
     mem: 'Group member',
     add: 'Add member',
     del: 'Remove',
+    removeMember: 'Remove member',
     in: 'Check-in',
     out: 'Check-out',
     nights: 'Nights',
     total: 'Guests',
     review: 'Review',
+    reviewIntro: 'Check the stay details and guest information before submitting.',
+    reviewNote: 'You can go back to make changes before you submit.',
     back: 'Edit',
     send: 'Submit',
     done: 'Registration submitted.',
@@ -36,6 +39,7 @@ export const T = {
     age: 'Age',
     gender: 'Gender',
     nationality: 'Nationality',
+    chooseCountry: 'Select a country',
     male: 'Male',
     female: 'Female',
     other: 'Other',
@@ -57,11 +61,14 @@ export const T = {
     mem: '同行成员',
     add: '添加成员',
     del: '删除',
+    removeMember: '删除同行成员',
     in: '入住',
     out: '退房',
     nights: '入住晚数',
     total: '总人数',
     review: '核对信息',
+    reviewIntro: '提交前请核对住宿日期和住客信息。',
+    reviewNote: '提交前可返回修改信息。',
     back: '编辑',
     send: '提交',
     done: '登记已提交。',
@@ -82,6 +89,7 @@ export const T = {
     age: '年龄',
     gender: '性别',
     nationality: '国籍',
+    chooseCountry: '请选择国家或地区',
     male: '男',
     female: '女',
     other: '其他',
@@ -95,6 +103,8 @@ export const T = {
 
 Object.assign(T.en, {
   photo: 'Photo of the representative (optional)',
+  moreAbout: 'More about this guesthouse',
+  chooseHousePreview: 'Choose a guesthouse to view its photo and details.',
   imageHint: 'Drop an image here or choose a JPG, PNG, or WEBP file.',
   chooseImage: 'Choose image',
   dropImage: 'Drop image to upload',
@@ -102,13 +112,18 @@ Object.assign(T.en, {
   browse: 'Explore our guesthouses', intro: 'Quiet, well-kept stays for individuals and groups.', offline: 'Cannot reach the server.',
   open: 'Accepting', full: 'Full today', closed: 'Closed', ended: 'Season ended', blocked: 'This guesthouse is not accepting registrations.',
   price: 'Per guest, per night', capacity: 'Guests per night', period: 'Open period', always: 'All year', ask: 'Ask us', sum: 'Estimated total',
-  dates: 'Choose a guesthouse and dates: check-in from today, check-out after it, 60 nights at most.',
+  dates: 'Choose a guesthouse and valid dates: check-in from today, check-out after it, 60 nights at most.',
+  periodDates: 'Choose check-in and check-out dates within the guesthouse operating period.',
+  fromToday: 'From today',
+  noEndDate: 'No end date',
   why: { CLOSED: 'This guesthouse is not accepting registrations.', PERIOD: 'These dates are outside the open period.', FULL: 'Not enough room on these dates.' },
   eg: { fullName: 'Kim Minsu', email: 'name@example.com', phone: '010-1234-5678', age: '30', nationality: 'China' },
   bad: { fullName: 'Enter a name, e.g. Kim Minsu', email: 'Use this form: name@example.com', phone: 'At least 7 digits, e.g. 010-1234-5678', age: 'Whole number 0-120, e.g. 30', nationality: 'Enter a country, e.g. China' },
 });
 Object.assign(T.zh, {
   photo: '代表人照片（选填）',
+  moreAbout: '查看更多民宿信息',
+  chooseHousePreview: '选择民宿后，可在此查看照片和详细信息。',
   imageHint: '拖放图片到此处，或选择 JPG、PNG、WEBP 文件。',
   chooseImage: '选择图片',
   dropImage: '松开鼠标以上传图片',
@@ -116,7 +131,10 @@ Object.assign(T.zh, {
   browse: '浏览民宿', intro: '为个人和团体提供安静整洁的住宿。', offline: '无法连接服务器。',
   open: '可登记', full: '今日满房', closed: '暂停登记', ended: '营业结束', blocked: '该民宿目前不接受登记。',
   price: '每人每晚', capacity: '每晚接待人数', period: '营业期间', always: '全年', ask: '请咨询', sum: '预计费用',
-  dates: '请确认民宿和日期：入住日期不早于今天，退房晚于入住，最多60晚。',
+  dates: '请选择民宿和有效日期：入住日期不早于今天，退房晚于入住，最多60晚。',
+  periodDates: '请选择民宿营业期间内的入住和退房日期。',
+  fromToday: '从今天起',
+  noEndDate: '无结束日期',
   why: { CLOSED: '目前不接受登记。', PERIOD: '所选日期超出营业期间。', FULL: '所选日期剩余名额不足。' },
   eg: { fullName: '王小明', email: 'name@example.com', phone: '010-1234-5678', age: '30', nationality: '中国' },
   bad: { fullName: '请输入姓名，例如：王小明', email: '请按此格式输入：name@example.com', phone: '至少7位数字，例如：010-1234-5678', age: '0至120之间的整数，例如：30', nationality: '请输入国家名称，例如：中国' },
@@ -153,6 +171,14 @@ Object.assign(T.zh, {
 });
 Object.assign(T.en.why, { CANCELLED: 'This registration was cancelled.' });
 Object.assign(T.zh.why, { CANCELLED: '该登记已取消。' });
+Object.assign(T.en.why, { LOCKED: 'This registration is no longer pending and cannot be changed online.' });
+Object.assign(T.zh.why, { LOCKED: '该登记已不处于待审核状态，无法在线修改。' });
+Object.assign(T.en, {
+  registrationLocked: 'This registration is no longer pending and cannot be changed online.',
+});
+Object.assign(T.zh, {
+  registrationLocked: '该登记已不处于待审核状态，无法在线修改。',
+});
 Object.assign(T.en, { about: 'About this stay', facilities: 'Guesthouse facilities', where: 'Location', route: 'Get directions' });
 Object.assign(T.zh, { about: '住宿介绍', facilities: '民宿设施', where: '位置', route: '查看路线' });
 Object.assign(T.en, { weekend: 'Fri and Sat, per guest' });

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { T } from './i18n.js';
 
-export function Settings({ l, theme, setTheme }) {
+export function Settings({ l, theme, setTheme, notify }) {
   const [s, setS] = useState(),
     [msg, setMsg] = useState('');
   useEffect(() => {
@@ -17,7 +17,8 @@ export function Settings({ l, theme, setTheme }) {
       await api('/admin/settings', { method: 'PUT', body: s });
       const updated = await api('/admin/settings');
       setS({ ...s, ...updated });
-      setMsg(T[l].saved);
+      setMsg('');
+      notify(T[l].saved);
     } catch {
       setMsg(T[l].err);
     }

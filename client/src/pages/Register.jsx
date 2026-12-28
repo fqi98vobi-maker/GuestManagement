@@ -1,9 +1,22 @@
-import { useState } from 'react';
-import { api } from '../api.js';
+import { useEffect, useRef, useState } from 'react';
+import { api, url } from '../api.js';
 import { blank, today, nights, next, uid } from '../utils.js';
 import Photo from '../components/Photo.jsx';
 import Person from '../components/Person.jsx';
 import Summary from '../components/Summary.jsx';
+
+const previous = (date) =>
+  date && new Date(Date.parse(date) - 86_400_000).toISOString().slice(0, 10);
+const defaultDates = (house) => {
+  const checkIn = house?.openFrom && house.openFrom > today ? house.openFrom : today;
+  if (
+    house?.closed ||
+    (house?.openTo && house.openTo <= today) ||
+    (house?.openTo && checkIn >= house.openTo)
+  )
+    return { checkIn: '', checkOut: '' };
+  return { checkIn, checkOut: next(checkIn) };
+};
 
 export default function Register({
   list,
@@ -14,12 +27,17 @@ export default function Register({
   retentionDays = 0,
   onDone,
 }) {
-  const [f, setF] = useState({
-    guesthouse: preset || trip.guesthouse || '',
-    checkIn: trip.checkIn || '',
-    checkOut: trip.checkOut || '',
-    representative: { ...blank(), email: '', phone: '' },
-    members: [],
+  const [f, setF] = useState(() => {
+    const dates = {
+      checkIn: trip.checkIn || today,
+      checkOut: trip.checkOut || next(trip.checkIn || today),
+    };
+    return {
+      guesthouse: preset || trip.guesthouse || '',
+      ...dates,
+      representative: { ...blank(), email: '', phone: '' },
+      members: [],
+    };
   });
   const [review, setReview] = useState(false),
     [busy, setBusy] = useState(false),
@@ -31,6 +49,46 @@ export default function Register({
   const [submissionId] = useState(uid);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState([]);
+  const initializedHouses = useRef(new Set());
+  const house = list.find((g) => g._id === f.guesthouse);
+  const locked = !!auth && !!statusResult && statusResult.status !== 'pending';
+  const minCheckIn = house?.openFrom && house.openFrom > today ? house.openFrom : today;
+  const invalidPeriod = !!house?.openFrom && !!house?.openTo && house.openFrom >= house.openTo;
+  const canPickDates = !!house && !house.closed && !(house.openTo && house.openTo <= today) && !invalidPeriod;
+  const outsidePeriod = !!house && (
+    (house.openFrom && f.checkIn < house.openFrom) ||
+    (house.openTo && (f.checkIn >= house.openTo || f.checkOut > house.openTo))
+  );
+  const datesOk =
+    canPickDates &&
+    f.checkIn >= minCheckIn &&
+    f.checkOut > f.checkIn &&
+    !outsidePeriod &&
+    nights(f) <= 60;
+
+  useEffect(() => {
+    if (
+      !f.guesthouse ||
+      !list.length ||
+      auth ||
+      trip.checkIn ||
+      trip.checkOut ||
+      initializedHouses.current.has(f.guesthouse)
+    )
+      return;
+    const selected = list.find((g) => g._id === f.guesthouse);
+    if (!selected) return;
+    initializedHouses.current.add(f.guesthouse);
+    setF((old) => ({ ...old, ...defaultDates(selected) }));
+  }, [f.guesthouse, list, auth, trip.checkIn, trip.checkOut]);
+
+  function changeHouse(id) {
+    const selected = list.find((g) => g._id === id);
+    if (selected) initializedHouses.current.add(id);
+    setF((old) => ({ ...old, guesthouse: id, ...defaultDates(selected) }));
+    setMsg('');
+  }
+
   const check = (p, contact) => ({
     fullName: !p.fullName.trim(),
     nationality: !p.nationality.trim(),
@@ -97,18 +155,33 @@ export default function Register({
   const member = (i, v) => setF({ ...f, members: f.members.map((m, j) => (j === i ? v : m)) });
   if (review)
     return (
-      <section className="panel registration-panel">
-        <Summary r={f} list={list} t={t} l={l} />
-        <button onClick={() => setReview(false)}>{t.back}</button>{' '}
-        <button disabled={busy} onClick={send}>
-          {t.send}
-        </button>
+      <section className="panel registration-panel registration-review">
+        <header className="page-heading registration-review-heading">
+          <div>
+            <span className="eyebrow">Guesthouse Pro</span>
+            <h1>{t.review}</h1>
+            <p>{t.reviewIntro}</p>
+          </div>
+        </header>
+        <div className="registration-review-card">
+          <Summary r={f} list={list} t={t} l={l} />
+        </div>
+        <div className="registration-review-actions">
+          <p>{t.reviewNote}</p>
+          <button className="button-secondary" onClick={() => setReview(false)}>{t.back}</button>
+          <button disabled={busy} onClick={send}>
+            {t.send}
+          </button>
+        </div>
       </section>
     );
   return (
     <section className="panel registration-panel">
-      <h1>{t.reg}</h1>
-      <p className="approval-note">{t.approvalNote}</p>
+      <header className="registration-page-heading">
+        <span className="eyebrow">{t.stayThoughtfully}</span>
+        <h1>{t.reg}</h1>
+        <p className="approval-note">{t.approvalNote}</p>
+      </header>
       {msg && <p role="alert">{msg}</p>}
       <section className="registration-privacy" aria-labelledby="registration-privacy-title">
         <h2 id="registration-privacy-title">{t.privacyTitle}</h2>
@@ -170,31 +243,38 @@ export default function Register({
           </div>
         )}
       </details>
+      {locked && <p className="registration-lock-note" role="status">{t.registrationLocked}</p>}
       <form
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           const found = [check(f.representative, true), ...f.members.map((m) => check(m))];
           setErrors(found);
-          const nightsOk = f.guesthouse && f.checkIn >= today && f.checkOut > f.checkIn && nights(f) <= 60;
-          const ok = nightsOk && (auth || consent) && !found.some((x) => Object.values(x).some(Boolean));
-          setMsg(
-            ok
-              ? ''
-              : !nightsOk
-                ? t.dates
-                : !auth && !consent
-                  ? t.needConsent
-                  : t.err,
-          );
+          const ok = datesOk && (auth || consent) && !found.some((x) => Object.values(x).some(Boolean));
+          const message = !house
+            ? t.dates
+            : !canPickDates
+              ? invalidPeriod
+                ? t.periodDates
+                : t.blocked
+              : outsidePeriod
+                ? t.periodDates
+                : !datesOk
+                  ? t.dates
+                  : !auth && !consent
+                    ? t.needConsent
+                    : t.err;
+          setMsg(ok ? '' : message);
           if (ok) setReview(true);
         }}
       >
+        <fieldset className="registration-fields" aria-label={t.reg} disabled={locked}>
         <h2>{t.rep}</h2>
         <Person
           contact
           errors={errors[0]}
           t={t}
+          l={l}
           p={f.representative}
           set={(v) => setF((o) => ({ ...o, representative: v }))}
         />
@@ -214,66 +294,139 @@ export default function Register({
             <legend>
               {t.mem} {i + 1}
             </legend>
-            <Person errors={errors[i + 1]} t={t} p={m} set={(v) => member(i, v)} />
             <button
+              className="member-remove button-quiet danger"
               type="button"
+              aria-label={`${t.removeMember} ${i + 1}`}
               onClick={() => setF({ ...f, members: f.members.filter((_, j) => j !== i) })}
             >
               {t.del}
             </button>
+            <Person errors={errors[i + 1]} t={t} l={l} p={m} set={(v) => member(i, v)} />
           </fieldset>
         ))}
         <button type="button" onClick={() => setF({ ...f, members: [...f.members, blank()] })}>
           {t.add}
         </button>
         <h2 className="form-section-heading">{t.stayDetails}</h2>
-        <div className="grid">
-          <label>
-            {t.gh}
-            <select
-              required
-              value={f.guesthouse}
-              onChange={(e) => setF({ ...f, guesthouse: e.target.value })}
-            >
-              <option value="">-</option>
-              {list.map((g) => (
-                <option key={g._id} value={g._id} disabled={['closed', 'ended'].includes(g.status)}>
-                  {g.name[l] || g.name.en} ({t[g.status]})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t.in}
-            <input
-              required
-              type="date"
-              min={today}
-              value={f.checkIn}
-              onChange={(e) => setF({ ...f, checkIn: e.target.value })}
-            />
-          </label>
-          <label>
-            {t.out}
-            <input
-              required
-              type="date"
-              min={next(f.checkIn || today)}
-              value={f.checkOut}
-              onChange={(e) => setF({ ...f, checkOut: e.target.value })}
-            />
-          </label>
+        <div className="registration-stay-layout">
+          <div className="registration-stay-controls">
+            <label>
+              {t.gh}
+              <select
+                required
+                value={f.guesthouse}
+                onChange={(e) => changeHouse(e.target.value)}
+              >
+                <option value="">-</option>
+                {list.map((g) => (
+                  <option key={g._id} value={g._id} disabled={['closed', 'ended'].includes(g.status)}>
+                    {g.name[l] || g.name.en} ({t[g.status]})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="registration-date-fields">
+              <label>
+                {t.in}
+                <input
+                  required
+                  type="date"
+                  min={minCheckIn}
+                  max={house?.openTo ? previous(house.openTo) : undefined}
+                  disabled={!canPickDates}
+                  value={f.checkIn}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setF((old) => ({
+                      ...old,
+                      checkIn: value,
+                      checkOut: old.checkOut > value ? old.checkOut : next(value),
+                    }));
+                  }}
+                />
+              </label>
+              <label>
+                {t.out}
+                <input
+                  required
+                  type="date"
+                  min={next(f.checkIn || minCheckIn)}
+                  max={house?.openTo || undefined}
+                  disabled={!canPickDates || !f.checkIn}
+                  value={f.checkOut}
+                  onChange={(e) => setF((old) => ({ ...old, checkOut: e.target.value }))}
+                />
+              </label>
+            </div>
+            <p className="booking-summary">
+              {t.nights}: {nights(f)} / {t.total}: {f.members.length + 1}
+            </p>
+          </div>
+          {house ? (
+            <article className="registration-house-preview" aria-live="polite">
+              <img
+                className="registration-house-image"
+                src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
+                alt={house.name[l] || house.name.en}
+              />
+              <div className="registration-house-content">
+                <div className="registration-house-heading">
+                  <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
+                  <h3>{house.name[l] || house.name.en}</h3>
+                </div>
+                <dl className="registration-house-facts-list">
+                  <div>
+                    <dt>{t.price}</dt>
+                    <dd>{house.price ? `₩${house.price.toLocaleString()}` : t.ask}</dd>
+                  </div>
+                  {house.weekendPrice > 0 && (
+                    <div>
+                      <dt>{t.weekend}</dt>
+                      <dd>₩{house.weekendPrice.toLocaleString()}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt>{t.capacity}</dt>
+                    <dd>{house.capacity ? house.capacity : t.ask}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.period}</dt>
+                    <dd>
+                      {house.openFrom || house.openTo
+                        ? `${house.openFrom || t.fromToday} — ${house.openTo || t.noEndDate}`
+                        : t.always}
+                    </dd>
+                  </div>
+                </dl>
+                {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
+                  <details className="registration-house-more">
+                    <summary>{t.moreAbout}</summary>
+                    {(house.summary?.[l] || house.summary?.en) && (
+                      <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
+                    )}
+                    {(house.description?.[l] || house.description?.en) && (
+                      <p>{house.description?.[l] || house.description?.en}</p>
+                    )}
+                  </details>
+                )}
+              </div>
+            </article>
+          ) : (
+            <div className="registration-house-empty" aria-live="polite">
+              <img src="/stay-visuals/stay.svg" alt="" />
+              <p>{t.chooseHousePreview}</p>
+            </div>
+          )}
         </div>
-        <p className="booking-summary">
-          {t.nights}: {nights(f)} / {t.total}: {f.members.length + 1}
-        </p>
         {!auth && (
           <label className="consent">
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             {t.consent}
           </label>
         )}
-        <button>{t.review}</button>
+        <button disabled={locked}>{t.review}</button>
+        </fieldset>
       </form>
     </section>
   );

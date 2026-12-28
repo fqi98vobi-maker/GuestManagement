@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { T } from './i18n.js';
 import { Houses, xlsx } from './shared.jsx';
 
-export function Records({ l, list, guests }) {
+export function Records({ l, list, guests, notify }) {
   const t = T[l];
   const [rows, setRows] = useState([]),
     [q, setQ] = useState(''),
@@ -37,7 +37,8 @@ export function Records({ l, list, guests }) {
       });
       setF(null);
       setMsg('');
-      load();
+      await load();
+      notify(t.registrationSaved);
     } catch (err) {
       setMsg(err.status === 409 ? t.dup : t.err);
     }
@@ -46,7 +47,14 @@ export function Records({ l, list, guests }) {
     try {
       await api(`/admin/registrations/${id}/status`, { method: 'PATCH', body: { status } });
       setMsg('');
-      load();
+      await load();
+      notify(
+        status === 'confirmed'
+          ? t.registrationConfirmed
+          : status === 'cancelled'
+            ? t.registrationCancelled
+            : t.statusUpdated,
+      );
     } catch (e) {
       setMsg(e.status === 409 ? t.dup : t.err);
     }
@@ -57,7 +65,8 @@ export function Records({ l, list, guests }) {
       await api(`/admin/registrations/${id}`, { method: 'DELETE' });
       setAsk('');
       setSel((s) => s.filter((x) => x !== id));
-      load();
+      await load();
+      notify(t.registrationDeleted);
     } catch {
       setMsg(t.err);
     }

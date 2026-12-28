@@ -84,11 +84,11 @@ pub.post('/registrations/lookup', limit, async (req, res) => {
   found.length ? res.json(found) : bad(res, 'NOT_FOUND', 404);
 });
 pub.put('/registrations', limit, queue(async (req, res) => {
-  const doc = await own(req.body?.auth),
-    d = await parse(req.body);
+  const doc = await own(req.body?.auth);
   if (!doc) return bad(res, 'NOT_FOUND', 404);
+  if (doc.status !== 'pending') return bad(res, doc.status === 'cancelled' ? 'CANCELLED' : 'LOCKED', 409);
+  const d = await parse(req.body);
   if (!d) return bad(res);
-  if (doc.status === 'cancelled') return bad(res, 'CANCELLED', 409);
   const no = await unavailable(d, doc._id);
   if (no) return bad(res, no, 409);
   if (!(await update(doc, d))) return bad(res, 'DUPLICATE', 409);

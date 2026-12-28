@@ -43,6 +43,8 @@ const T = {
     imageBusy: 'Processing image…',
     plus: 'Add',
     ok: 'Saved',
+    deleted: 'Guesthouse deleted.',
+    dismiss: 'Dismiss notification',
   },
   zh: {
     login: '登录',
@@ -77,6 +79,8 @@ const T = {
     imageBusy: '正在处理图片…',
     plus: '添加',
     ok: '已保存',
+    deleted: '民宿已删除。',
+    dismiss: '关闭通知',
   },
 };
 const two = () => ({ en: '', zh: '' });
@@ -162,7 +166,7 @@ function Editor({ start, t, done }) {
         method: g._id ? 'PUT' : 'POST',
         body,
       });
-      done();
+      done(true);
     } catch {
       setMsg(t.err);
       setBusy(false);
@@ -299,6 +303,7 @@ export default function Admin({ l, toggle }) {
     [pendingCount, setPendingCount] = useState(0),
     [edit, setEdit] = useState(null),
     [msg, setMsg] = useState(''),
+    [toast, setToast] = useState(null),
     [ask, setAsk] = useState(''),
     [tab, setTab] = useState('dash');
   const accountMenuRef = useRef(null);
@@ -325,6 +330,11 @@ export default function Admin({ l, toggle }) {
   useEffect(() => {
     localStorage.setItem('guesthouse-admin-theme', theme);
   }, [theme]);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
   useEffect(() => {
     const closeOutside = (event) => {
       if (!accountMenuRef.current?.contains(event.target)) accountMenuRef.current?.removeAttribute('open');
@@ -394,6 +404,7 @@ export default function Admin({ l, toggle }) {
       );
     }
   };
+  const notify = (message, type = 'success') => setToast({ message, type });
   const input = (name, label, type = 'password') => (
     <label>
       {label}
@@ -405,6 +416,7 @@ export default function Admin({ l, toggle }) {
       await api(`/admin/guesthouses/${id}`, { method: 'DELETE' });
       await load();
       setMsg('');
+      notify(t.deleted);
     } catch (e) {
       setMsg(e.status === 409 ? t.has : t.err);
     }
@@ -447,7 +459,8 @@ export default function Admin({ l, toggle }) {
                     api('/admin/auth/profile', { method: 'PUT', body: me }).then(
                       (x) => {
                         setMe(x);
-                        setMsg(t.ok);
+                        setMsg('');
+                        notify(t.ok);
                       },
                       () => setMsg(t.err),
                     )
@@ -458,7 +471,8 @@ export default function Admin({ l, toggle }) {
                 <form
                   onSubmit={submit(async (d) => {
                     await api('/admin/auth/password', { method: 'PUT', body: d });
-                    setMsg(t.ok);
+                    setMsg('');
+                    notify(t.ok);
                   })}
                 >
                   {input('current', t.cur)}
@@ -481,6 +495,18 @@ export default function Admin({ l, toggle }) {
           )}
         </nav>
         <p role="alert">{msg}</p>
+        {toast && (
+          <div
+            className={`admin-toast ${toast.type}`}
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
+          >
+            <span>{toast.message}</span>
+            <button type="button" aria-label={t.dismiss} onClick={() => setToast(null)}>
+              ×
+            </button>
+          </div>
+        )}
         {!me ? (
           <form
             onSubmit={submit(async (d) => {
@@ -496,9 +522,10 @@ export default function Admin({ l, toggle }) {
           <Editor
             start={edit}
             t={t}
-            done={() => {
+            done={(saved = false) => {
               setEdit(null);
               load();
+              if (saved) notify(t.ok);
             }}
           />
         ) : (
@@ -532,10 +559,10 @@ export default function Admin({ l, toggle }) {
             </nav>
             {tab === 'dash' && <Dashboard l={l} list={list} />}
             {(tab === 'regs' || tab === 'guests') && (
-              <Records key={tab} l={l} list={list} guests={tab === 'guests'} />
+                <Records key={tab} l={l} list={list} guests={tab === 'guests'} notify={notify} />
             )}
-            {tab === 'settings' && me.owner && <Settings l={l} theme={theme} setTheme={setTheme} />}
-            {tab === 'users' && me.owner && <Users l={l} />}
+            {tab === 'settings' && me.owner && <Settings l={l} theme={theme} setTheme={setTheme} notify={notify} />}
+            {tab === 'users' && me.owner && <Users l={l} notify={notify} />}
             {tab === 'houses' && (
               <section className="guesthouse-view">
                 <header className="page-heading">
