@@ -437,7 +437,6 @@ export default function Admin({ l, toggle }) {
       <main className={me ? 'app' : 'auth'}>
         <nav className="top" aria-label={me ? (l === 'en' ? 'Account' : '账户') : undefined}>
           {!me && <h1>{l === 'en' ? 'Guesthouse management' : '民宿经营管理'}</h1>}
-          <button onClick={toggle}>{l === 'en' ? '中文' : 'English'}</button>
           {me && (
             <details ref={accountMenuRef} className="account-menu">
               <summary>

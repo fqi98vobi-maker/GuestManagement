@@ -4,7 +4,6 @@ import { Setting } from '../../models.js';
 import { fail } from '../../http.js';
 
 export const router = Router();
-const languages = new Set(['en', 'ru', 'zh', 'es', 'fr', 'ja', 'de', 'it', 'pt', 'th', 'vi', 'ar', 'hi']);
 
 router.get('/settings', requireOwner, async (req, res) => {
   const settings = (await Setting.findOne({ key: 'site' }).lean()) ?? {};
@@ -13,12 +12,7 @@ router.get('/settings', requireOwner, async (req, res) => {
 });
 
 router.put('/settings', requireOwner, async (req, res) => {
-  const { intro, siteName, publicLang, adminLang, mailFrom } = req.body ?? {};
-  if (
-    (publicLang !== undefined && !languages.has(publicLang)) ||
-    (adminLang !== undefined && !languages.has(adminLang))
-  )
-    return fail(res, 400, 'INVALID_INPUT');
+  const { intro, siteName, mailFrom } = req.body ?? {};
   if (
     mailFrom !== undefined &&
     (typeof mailFrom !== 'string' ||
@@ -26,7 +20,7 @@ router.put('/settings', requireOwner, async (req, res) => {
       (mailFrom.trim() && !/^\S+@\S+\.\S+$/.test(mailFrom.trim())))
   )
     return fail(res, 400, 'INVALID_INPUT');
-  const updates = { intro, siteName, publicLang, adminLang };
+  const updates = { intro, siteName };
   if (mailFrom !== undefined) updates.mailFrom = mailFrom.trim().toLowerCase();
   await Setting.findOneAndUpdate(
     { key: 'site' },

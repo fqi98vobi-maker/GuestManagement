@@ -182,12 +182,6 @@ function App() {
           <a href="#/list">{t.list}</a>
           <a href="#/register">{t.manageBooking}</a>
         </div>
-        <label className="language-select-label">
-          <span className="visually-hidden">{t.language}</span>
-          <select className="language-toggle" value={l} onChange={(e) => setLanguage(e.target.value)}>
-            {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-          </select>
-        </label>
       </nav>
       {fail && <p role="alert">{t.offline}</p>}
       {page === '' && (

@@ -74,17 +74,6 @@ export function Settings({ l, theme, setTheme, notify }) {
         </select>
         <small>{T[l].themeHelp}</small>
       </label>
-      {[
-        ['publicLang', T[l].publicDefaultLanguage],
-        ['adminLang', T[l].adminDefaultLanguage],
-      ].map(([k, label]) => (
-        <label key={k}>
-          {label}
-          <select value={s[k]} onChange={(e) => setS({ ...s, [k]: e.target.value })}>
-            {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-          </select>
-        </label>
-      ))}
       <button>{T[l].save}</button>
       <p role="status">{msg}</p>
       </form>

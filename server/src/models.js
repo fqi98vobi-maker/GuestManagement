@@ -1,10 +1,6 @@
 import mongoose from 'mongoose';
 const { Schema, model } = mongoose;
 const opts = { timestamps: true };
-const text = Object.fromEntries(['en', 'ru', 'zh', 'es', 'fr', 'ja', 'de', 'it', 'pt', 'th', 'vi', 'ar', 'hi'].map((locale) => [
-  locale,
-  { type: String, default: '' },
-]));
 const req = { type: String, required: true, trim: true };
 const day = { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ }; // KST calendar date
 
@@ -27,16 +23,16 @@ export const Guesthouse = model(
   'Guesthouse',
   new Schema(
     {
-      name: text,
-      summary: text,
-      description: text,
-      guide: text,
+      name: req,
+      summary: String,
+      description: String,
+      guide: String,
       address: String,
       lat: Number,
       lng: Number,
       coverPhoto: String,
-      facilities: [{ name: text, description: text, photos: [String] }],
-      amenities: [text],
+      facilities: [{ name: String, description: String, photos: [String] }],
+      amenities: [String],
       price: { type: Number, min: 0 }, // per guest, per night
       weekendPrice: { type: Number, min: 0 }, // Fri/Sat stays; empty = weekday price
       capacity: { type: Number, min: 0 }, // max guests per night, 0 = no limit
@@ -94,15 +90,12 @@ export const AuditLog = model(
   ),
 );
 
-const lang = { type: String, enum: ['en', 'ru', 'zh', 'es', 'fr', 'ja', 'de', 'it', 'pt', 'th', 'vi', 'ar', 'hi'], default: 'en' };
 export const Setting = model(
   'Setting',
   new Schema({
     key: { type: String, default: 'site', unique: true },
-    siteName: text,
-    intro: text,
-    publicLang: lang,
-    adminLang: lang,
+    siteName: String,
+    intro: String,
     mailFrom: String,
   }),
 );
