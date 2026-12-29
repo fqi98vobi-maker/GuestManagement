@@ -3,7 +3,7 @@ export const Houses = ({ list, l, t, value, set, all }) => (
     {all && <option value="">{t.all}</option>}
     {list.map((g) => (
       <option key={g._id} value={g._id}>
-        {g.name[l] || g.name.en}
+        {g.name}
       </option>
     ))}
   </select>

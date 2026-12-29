@@ -60,7 +60,7 @@ export function Dashboard({ l, list }) {
   }, [f, t.err]);
   if (!data) return <p>{msg}</p>;
   const { s, all } = data;
-  const name = (g) => g?.name[l] || g?.name.en || '?';
+  const name = (g) => g?.name || '?';
   const mine = all.filter((r) => r.status !== 'cancelled' && (!f.guesthouse || r.guesthouse?._id === f.guesthouse));
   const rows = mine.filter((r) => (!f.from || r.checkIn >= f.from) && (!f.to || r.checkIn <= f.to));
   const houses = list.filter((g) => !f.guesthouse || g._id === f.guesthouse);

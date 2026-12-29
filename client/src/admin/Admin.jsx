@@ -83,12 +83,11 @@ const T = {
     dismiss: '关闭通知',
   },
 };
-const two = () => ({ en: '', zh: '' });
 const empty = () => ({
-  name: two(),
-  summary: two(),
-  description: two(),
-  guide: two(),
+  name: '',
+  summary: '',
+  description: '',
+  guide: '',
   address: '',
   lat: '',
   lng: '',
@@ -97,20 +96,18 @@ const empty = () => ({
   amenities: [],
 });
 
-function Two({ label, v = two(), set, area, required }) {
+function Field({ label, v = '', set, area, required }) {
   const Tag = area ? 'textarea' : 'input';
   return (
     <div className="grid">
-      {['en', 'zh'].map((l) => (
-        <label key={l}>
-          {label} ({l})
-          <Tag
-            required={required && l === 'en'}
-            value={v[l]}
-            onChange={(e) => set({ ...v, [l]: e.target.value })}
-          />
-        </label>
-      ))}
+      <label>
+        {label}
+        <Tag
+          required={required}
+          value={v}
+          onChange={(e) => set(e.target.value)}
+        />
+      </label>
     </div>
   );
 }
@@ -177,12 +174,12 @@ function Editor({ start, t, done }) {
       <header className="page-heading editor-heading">
         <div>
           <span className="eyebrow">Guesthouse Pro</span>
-          <h1>{g._id ? (t.name === 'Name' ? 'Edit guesthouse' : '编辑民宿') : t.add}</h1>
-          <p>{t.name === 'Name' ? 'Keep property details and availability up to date.' : '更新房源信息和可入住日期。'}</p>
+          <h1>{g._id ? 'Edit guesthouse' : t.add}</h1>
+          <p>{g._id ? 'Keep property details and availability up to date.' : 'Add a new guesthouse.'}</p>
         </div>
       </header>
       {['name', 'summary', 'description', 'guide'].map((k) => (
-        <Two
+        <Field
           key={k}
           label={t[k]}
           v={g[k]}
@@ -199,7 +196,7 @@ function Editor({ start, t, done }) {
           </label>
         ))}
       </div>
-      <LocationPicker g={g} put={put} zh={t.name !== 'Name'} addressLabel={t.address} />
+      <LocationPicker g={g} put={put} addressLabel={t.address} />
       <div className="grid">
         {[
           ['price', 'number', 'Price per guest per night (₩)', '每人每晚价格(₩)'],
@@ -229,8 +226,8 @@ function Editor({ start, t, done }) {
           <legend>
             {t.fac} {i + 1}
           </legend>
-          <Two label={t.name} v={f.name} set={(v) => item('facilities', i, (x) => ({ ...x, name: v }))} />
-          <Two
+          <Field label={t.name} v={f.name} set={(v) => item('facilities', i, (x) => ({ ...x, name: v }))} />
+          <Field
             label={t.description}
             v={f.description}
             set={(v) => item('facilities', i, (x) => ({ ...x, description: v }))}
@@ -262,7 +259,7 @@ function Editor({ start, t, done }) {
       ))}
       {g.amenities.map((a, i) => (
         <div key={i}>
-          <Two label={t.amen} v={a} set={(v) => item('amenities', i, (x) => ({ ...x, ...v }))} />
+          <Field label={t.amen} v={a} set={(v) => item('amenities', i, () => v)} />
           <button type="button" onClick={() => drop('amenities', i)}>
             {t.del}
           </button>
@@ -274,13 +271,13 @@ function Editor({ start, t, done }) {
           onClick={() =>
             put('facilities', [
               ...g.facilities,
-              { key: uid(), name: two(), description: two(), photos: [] },
+              { key: uid(), name: '', description: '', photos: [] },
             ])
           }
         >
           {t.plus}: {t.fac}
         </button>{' '}
-        <button type="button" onClick={() => put('amenities', [...g.amenities, two()])}>
+        <button type="button" onClick={() => put('amenities', [...g.amenities, ''])}>
           {t.plus}: {t.amen}
         </button>
       </p>
@@ -293,7 +290,7 @@ function Editor({ start, t, done }) {
   );
 }
 
-export default function Admin({ l, toggle }) {
+export default function Admin({ l }) {
   const t = T[l];
   const [me, setMe] = useState(),
     [list, setList] = useState([]),
@@ -582,8 +579,8 @@ export default function Admin({ l, toggle }) {
                 <header className="page-heading">
                   <div>
                     <span className="eyebrow">Guesthouse Pro</span>
-                    <h1>{l === 'en' ? 'Guesthouses' : '民宿管理'}</h1>
-                    <p>{l === 'en' ? 'Manage property details, photos, pricing, and availability.' : '管理房源信息、照片、价格和可入住日期。'}</p>
+                    <h1>Guesthouses</h1>
+                    <p>Manage property details, photos, pricing, and availability.</p>
                   </div>
                   <button onClick={() => setEdit(empty())}>{t.add}</button>
                 </header>
@@ -593,19 +590,19 @@ export default function Admin({ l, toggle }) {
                       <img
                         className="admin-cover"
                         src={g.coverPhoto ? url(g.coverPhoto) : '/stay-visuals/stay.svg'}
-                        alt={g.coverPhoto ? (g.name[l] || g.name.en) : ''}
+                        alt={g.coverPhoto ? g.name : ''}
                       />
                       <div className="property-copy">
-                      <span className={`badge ${g.status || 'open'}`}>{l === 'en' ? (g.status === 'closed' ? 'Closed' : g.status === 'ended' ? 'Season ended' : g.status === 'full' ? 'Full' : 'Accepting') : (g.status === 'closed' ? '暂停登记' : g.status === 'ended' ? '营业结束' : g.status === 'full' ? '已满' : '可登记')}</span>
-                      <h2>{g.name[l] || g.name.en}</h2>
-                      <p>{g.summary?.[l] || g.summary?.en || g.address}</p>
+                      <span className={`badge ${g.status || 'open'}`}>{g.status === 'closed' ? 'Closed' : g.status === 'ended' ? 'Season ended' : g.status === 'full' ? 'Full' : 'Accepting'}</span>
+                      <h2>{g.name}</h2>
+                      <p>{g.summary || g.address}</p>
                       <div className="property-meta">
-                        <span>{g.price ? `₩${g.price.toLocaleString()}` : (l === 'en' ? 'Price on request' : '价格请咨询')}</span>
-                        <span>{g.capacity ? `${g.capacity} ${l === 'en' ? 'guests / night' : '人 / 晚'}` : (l === 'en' ? 'No capacity limit' : '人数不限')}</span>
+                        <span>{g.price ? `₩${g.price.toLocaleString()}` : 'Price on request'}</span>
+                        <span>{g.capacity ? `${g.capacity} guests / night` : 'No capacity limit'}</span>
                       </div>
                       <div className="property-actions">
                         <button className="button-secondary" onClick={() => setEdit({ ...empty(), ...g })}>
-                          {t.save === 'Save' ? 'Edit details' : '编辑详情'}
+                          Edit details
                         </button>
                         <button className="button-quiet danger" onClick={() => (ask === g._id ? remove(g._id) : setAsk(g._id))}>
                           {ask === g._id ? t.sure : t.del}

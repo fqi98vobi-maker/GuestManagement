@@ -230,7 +230,7 @@ export default function Register({
             </p>
             <p>
               {t.no}: {statusResult.number} ·{' '}
-              {statusResult.guesthouse?.name?.[l] || statusResult.guesthouse?.name?.en || t.gh} ·{' '}
+              {statusResult.guesthouse?.name || t.gh} ·{' '}
               {t.in}: {statusResult.checkIn} · {t.out}: {statusResult.checkOut}
             </p>
             <p className="muted">{t.refreshStatus}</p>
@@ -252,7 +252,7 @@ export default function Register({
               {matches.map((r) => (
                 <li key={r._id}>
                   <div>
-                    <strong>{r.guesthouse?.name?.[l] || r.guesthouse?.name?.en || t.gh}</strong>
+                    <strong>{r.guesthouse?.name || t.gh}</strong>
                     <p>
                       {t.in}: {r.checkIn} · {t.out}: {r.checkOut}
                     </p>
@@ -295,6 +295,10 @@ export default function Register({
                     : t.err;
           setMsg(ok ? '' : message);
           if (ok) setReview(true);
+          else {
+            const firstInvalid = e.target.querySelector('[aria-invalid="true"]');
+            if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
         }}
       >
         <h2 id="new-registration-title">{t.newRegistration}</h2>
@@ -359,7 +363,7 @@ export default function Register({
                     <option value="">-</option>
                     {list.map((g) => (
                       <option key={g._id} value={g._id} disabled={['closed', 'ended'].includes(g.status)}>
-                        {g.name[l] || g.name.en} ({t[g.status]})
+                        {g.name} ({t[g.status]})
                       </option>
                     ))}
                   </select>
@@ -372,12 +376,12 @@ export default function Register({
                       <img
                         className="registration-house-image"
                         src={url(house.coverPhoto) || '/stay-visuals/stay.svg'}
-                        alt={house.name[l] || house.name.en}
+                        alt={house.name}
                       />
                       <div className="registration-house-content">
                         <div className="registration-house-heading">
                           <span className={`badge ${house.status || 'open'}`}>{t[house.status || 'open']}</span>
-                          <h3>{house.name[l] || house.name.en}</h3>
+                          <h3>{house.name}</h3>
                         </div>
                         <dl className="registration-house-facts-list">
                           <div className="registration-house-price">
@@ -411,14 +415,14 @@ export default function Register({
                             </dd>
                           </div>
                         </dl>
-                        {(house.summary?.[l] || house.summary?.en || house.description?.[l] || house.description?.en) && (
+                        {(house.summary || house.description) && (
                           <details className="registration-house-more">
                             <summary>{t.moreAbout}</summary>
-                            {(house.summary?.[l] || house.summary?.en) && (
-                              <p className="registration-house-summary">{house.summary?.[l] || house.summary?.en}</p>
+                            {house.summary && (
+                              <p className="registration-house-summary">{house.summary}</p>
                             )}
-                            {(house.description?.[l] || house.description?.en) && (
-                              <p>{house.description?.[l] || house.description?.en}</p>
+                            {house.description && (
+                              <p>{house.description}</p>
                             )}
                           </details>
                         )}

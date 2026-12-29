@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, url } from './api.js';
 import { T } from './i18n.js';
-import { LANGUAGES, isLanguage } from './languages.js';
 import MapView, { placed } from './components/MapView.jsx';
 import Calendar from './components/Calendar.jsx';
 import PhotoCarousel from './components/PhotoCarousel.jsx';
@@ -98,10 +97,7 @@ function GuesthouseCard({ g, say, t, featured = false }) {
 }
 
 function App() {
-  const [l, setL] = useState(() => {
-    const saved = localStorage.getItem('guesthouse-language');
-    return isLanguage(saved) ? saved : 'en';
-  }),
+  const [l, setL] = useState('en'),
     [hash, setHash] = useState(location.hash),
     [list, setList] = useState([]),
     [done, setDone] = useState(null),
@@ -132,30 +128,19 @@ function App() {
   }, [page]);
   // 관리자 화면에서 바꾼 사이트 설정을 바로 반영
   const admin = page === 'admin';
-  const [langSet, setLangSet] = useState(() => isLanguage(localStorage.getItem('guesthouse-language')));
-  const setLanguage = (language) => {
-    if (!isLanguage(language)) return;
-    localStorage.setItem('guesthouse-language', language);
-    setL(language);
-  };
   useEffect(() => {
     api('/settings').then(
       (s) => {
         setSite(s);
-        if (!langSet) {
-          const configured = admin ? s.adminLang : s.publicLang;
-          setL(isLanguage(configured) ? configured : 'en');
-        }
-        setLangSet(true);
       },
       () => {},
     );
   }, [admin]);
   useEffect(() => {
     document.documentElement.lang = l;
-    document.title = site.siteName?.[l] || site.siteName?.en || 'Guesthouse';
+    document.title = site.siteName || 'Guesthouse';
   }, [l, site]);
-  const say = (v) => v?.[l] || v?.en;
+  const say = (v) => v;
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const maxPriceValue = maxPrice === '' ? null : Number(maxPrice);
   const minCapacityValue = minCapacity === '' ? null : Number(minCapacity);
@@ -173,11 +158,11 @@ function App() {
     return matchesSearch && matchesPrice && matchesCapacity;
   });
   const g = list.find((x) => x._id === id);
-  if (page === 'admin') return <Admin l={l} setLanguage={setLanguage} />;
+  if (page === 'admin') return <Admin l={l} />;
   return (
     <main className="public-site dark-theme">
       <nav className="site-nav" aria-label={l === 'en' ? 'Main navigation' : '主导航'}>
-        <a className="brand" href="#/">{site.siteName?.[l] || site.siteName?.en || 'Guesthouse'}</a>
+        <a className="brand" href="#/">{site.siteName || 'Guesthouse'}</a>
         <div className="site-links">
           <a href="#/list">{t.list}</a>
           <a href="#/register">{t.manageBooking}</a>
@@ -189,7 +174,7 @@ function App() {
           <header className="hero">
             <div className="hero-copy">
               <span className="eyebrow">{t.stayThoughtfully}</span>
-              <h1>{site.siteName?.[l] || site.siteName?.en || t.hero}</h1>
+              <h1>{site.siteName || t.hero}</h1>
               <p>{say(site.intro) || t.intro}</p>
               <div className="hero-actions">
                 <a className="cta" href="#/list">{t.browse}</a>
@@ -247,7 +232,7 @@ function App() {
             </div>
             <a className="cta" href="#/list">{t.browse} <span aria-hidden="true">→</span></a>
           </section>
-          <footer className="home-footer">© {new Date().getFullYear()} {site.siteName?.[l] || site.siteName?.en || 'Guesthouse'}</footer>
+          <footer className="home-footer">© {new Date().getFullYear()} {site.siteName || 'Guesthouse'}</footer>
         </>
       )}
       {page === 'list' && (
@@ -430,7 +415,7 @@ function App() {
       )}
       {page !== '' && (
         <footer>
-          © {new Date().getFullYear()} {say(site.siteName) || 'Guesthouse'}
+          © {new Date().getFullYear()} {site.siteName || 'Guesthouse'}
         </footer>
       )}
     </main>

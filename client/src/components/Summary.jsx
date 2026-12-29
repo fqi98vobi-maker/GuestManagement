@@ -14,7 +14,7 @@ export default function Summary({ r, list, t, l }) {
         </p>
       )}
       {r.representative.photo && <img className="shot" src={r.representative.photo} alt="" />}
-      <h2>{g?.name[l] || g?.name.en}</h2>
+      <h2>{g?.name}</h2>
       <dl className="facts">
         {[
           [t.in, r.checkIn],

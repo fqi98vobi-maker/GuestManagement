@@ -52,7 +52,7 @@ router.get('/export/registrations', async (req, res) => {
     return sheets.get(key);
   };
   for (const r of rows) {
-    const house = r.guesthouse?.name.en ?? '?';
+    const house = r.guesthouse?.name ?? '?';
     const title = `${sheets.size + 1} ${house}`.replace(/[\\/*?:\[\]]/g, ' ').slice(0, 31);
     const ws = split ? sheet(String(r.guesthouse?._id), title) : sheet('all', 'Registrations');
     [r.representative, ...r.members].forEach((p, i) =>

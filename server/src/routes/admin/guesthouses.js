@@ -41,7 +41,7 @@ const clean = (b) =>
       .filter((k) => b?.[k] !== undefined)
       .map((k) => [k, b[k]]),
   );
-const valid = (d) => typeof d.name?.en === 'string' && d.name.en.trim();
+const valid = (d) => typeof d.name === 'string' && d.name.trim();
 
 router.post('/uploads', upload.single('photo'), (req, res) =>
   req.file ? res.status(201).json({ path: `/uploads/${req.file.filename}` }) : fail(res, 400, 'INVALID_FILE'),

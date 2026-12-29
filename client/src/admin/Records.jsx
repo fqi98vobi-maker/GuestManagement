@@ -142,7 +142,7 @@ export function Records({ l, list, guests, notify, refreshPendingCount }) {
         <h2>{sheet.number}</h2>
         {sheet.representative.photo && <img className="shot" src={sheet.representative.photo} alt="" />}
         <p>
-          {sheet.guesthouse?.name[l] || sheet.guesthouse?.name.en} · {sheet.checkIn} ~ {sheet.checkOut} ·{' '}
+          {sheet.guesthouse?.name} · {sheet.checkIn} ~ {sheet.checkOut} ·{' '}
           {new Date(sheet.createdAt).toLocaleDateString(l)} · {t.guests}: {sheet.members.length + 1}
         </p>
         <table>
@@ -334,7 +334,7 @@ export function Records({ l, list, guests, notify, refreshPendingCount }) {
                         />{' '}
                         {r.number}
                       </td>
-                      <td>{r.guesthouse?.name[l] || r.guesthouse?.name.en}</td>
+                      <td>{r.guesthouse?.name}</td>
                       <td>
                         {r.representative.fullName} (+{r.members.length})
                       </td>

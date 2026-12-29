@@ -30,7 +30,7 @@ export async function stats({ guesthouse, from, to }) {
     else if (r.checkOut > today) out.staying += size(r);
   }
   for (const r of rows) {
-    const house = r.guesthouse?.name.en ?? '?',
+    const house = r.guesthouse?.name ?? '?',
       date = r.checkIn;
     out.guests += size(r);
     add(out.houseGroups, house, 1);

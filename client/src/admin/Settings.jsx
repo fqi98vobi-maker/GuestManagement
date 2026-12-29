@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { T } from './i18n.js';
-import { LANGUAGES, isLanguage } from '../languages.js';
 
 export function Settings({ l, theme, setTheme, notify }) {
   const [s, setS] = useState(),
@@ -11,10 +10,8 @@ export function Settings({ l, theme, setTheme, notify }) {
       setS({
         ...d,
         mailFrom: d.mailFrom || '',
-        publicLang: isLanguage(d.publicLang) ? d.publicLang : 'en',
-        adminLang: isLanguage(d.adminLang) ? d.adminLang : 'en',
-        siteName: Object.fromEntries(LANGUAGES.map(({ code }) => [code, d.siteName?.[code] || ''])),
-        intro: Object.fromEntries(LANGUAGES.map(({ code }) => [code, d.intro?.[code] || ''])),
+        siteName: d.siteName || '',
+        intro: d.intro || '',
       }),
     );
   }, []);
@@ -41,21 +38,17 @@ export function Settings({ l, theme, setTheme, notify }) {
         </div>
       </header>
       <form onSubmit={save}>
-      {LANGUAGES.map(({ code: k }) => (
-        <label key={k}>
-          {T[l].siteName} ({k})
-          <input
-            value={s.siteName[k]}
-            onChange={(e) => setS({ ...s, siteName: { ...s.siteName, [k]: e.target.value } })}
-          />
-        </label>
-      ))}
-      {LANGUAGES.map(({ code: k }) => (
-        <label key={k}>
-          {T[l].homeIntroduction} ({k})
-          <textarea value={s.intro[k]} onChange={(e) => setS({ ...s, intro: { ...s.intro, [k]: e.target.value } })} />
-        </label>
-      ))}
+      <label>
+        {T[l].siteName}
+        <input
+          value={s.siteName}
+          onChange={(e) => setS({ ...s, siteName: e.target.value })}
+        />
+      </label>
+      <label>
+        {T[l].homeIntroduction}
+        <textarea value={s.intro} onChange={(e) => setS({ ...s, intro: e.target.value })} />
+      </label>
       <label>
         {T[l].mailFrom}
         <input

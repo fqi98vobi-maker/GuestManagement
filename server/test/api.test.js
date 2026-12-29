@@ -42,16 +42,14 @@ ok(
   (await call('/admin/auth/login', 'POST', { email: 'a@b.co', password: 'password123456' })).s === 200,
 );
 ok('pending count endpoint', (await call('/admin/registrations/pending-count')).d.count === 0);
-const g = await call('/admin/guesthouses', 'POST', { name: { en: 'H/1', zh: '가' } });
+const g = await call('/admin/guesthouses', 'POST', { name: 'H/1' });
 ok('create house', g.s === 201);
 ok(
   'settings',
   (await call('/admin/settings', 'PUT', {
-    siteName: { en: 'S' },
-    publicLang: 'zh',
-    adminLang: 'en',
+    siteName: 'S',
     mailFrom: 'noreply@example.com',
-  })).s === 204 && (await call('/settings')).d.publicLang === 'zh',
+  })).s === 204 && (await call('/settings')).d.siteName === 'S',
 );
 const adminSettings = await call('/admin/settings'),
   publicSettings = await call('/settings');
