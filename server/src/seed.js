@@ -1,4 +1,4 @@
-// 개발용 예시 민박과 그림. 공개 전 실제 정보와 사진으로 교체해야 합니다.
+// Sample guesthouses and images for development. Replace with real information and photos before going public.
 import mongoose from 'mongoose';
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { Guesthouse, Registration } from './models.js';

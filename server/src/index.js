@@ -10,7 +10,7 @@ import { pub } from './routes/public.js';
 import { manage } from './routes/admin/index.js';
 
 const { MONGO_URI, SESSION_SECRET, CLIENT_ORIGIN, PORT = 4000, NODE_ENV } = process.env;
-if (!MONGO_URI || !SESSION_SECRET || !CLIENT_ORIGIN) throw new Error('.env 설정을 확인하세요');
+if (!MONGO_URI || !SESSION_SECRET || !CLIENT_ORIGIN) throw new Error('Check the .env configuration');
 await mongoose.connect(MONGO_URI);
 
 const app = express();
@@ -25,7 +25,7 @@ app.use(
   (
     req,
     res,
-    next, // CSRF 방어
+    next, // CSRF protection
   ) =>
     !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get('origin') !== CLIENT_ORIGIN
       ? res.status(403).json({ error: 'BAD_ORIGIN' })
@@ -37,7 +37,7 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    rolling: true, // 요청이 있을 때마다 30분 연장
+    rolling: true, // Extend the session by 30 minutes on each request
     store: MongoStore.create({ client: mongoose.connection.getClient() }),
     cookie: { httpOnly: true, sameSite: 'lax', secure: prod, maxAge: 30 * 60_000 },
   }),

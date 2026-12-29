@@ -1,10 +1,10 @@
 # Guesthouse Pro
 
-## 로컬 실행 (Node.js 20.19+ 및 로컬 MongoDB 필요)
+## Local setup (requires Node.js 20.19+ and a local MongoDB)
 
-두 개의 PowerShell 터미널을 사용합니다. `.env`가 이미 있으면 덮어쓰지 마세요.
+Use two PowerShell terminals. Do not overwrite `.env` if it already exists.
 
-### API 터미널
+### API terminal
 
 ```powershell
 Set-Location .\server
@@ -12,18 +12,19 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 npm install
 ```
 
-처음 실행할 때 `server\.env`에서 `MONGO_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`,
-`ADMIN_EMAIL`을 확인하고, 관리자 계정을 새로 만들거나 비밀번호를 재설정할 때는
-`ADMIN_PASSWORD`에 10~72 UTF-8 바이트의 강한 비밀번호를 설정합니다. `SESSION_SECRET`은
-예제의 생성 명령으로 만든 임의 값으로 설정하세요. 실제 `.env`는 저장소에 올리지 마세요.
+On first run, check `MONGO_URI`, `SESSION_SECRET`, `CLIENT_ORIGIN`, and
+`ADMIN_EMAIL` in `server\.env`. When creating a new admin account or resetting
+the password, set `ADMIN_PASSWORD` to a strong password of 10–72 UTF-8 bytes.
+Set `SESSION_SECRET` to a random value generated with the example command.
+Do not commit the real `.env` to the repository.
 
 ```powershell
-npm run admin  # 첫 관리자 생성 또는 의도적인 비밀번호 재설정 때만 실행
-npm run seed   # 선택 사항: 로컬 개발용 예시 민박 데이터 추가
+npm run admin  # Run only for the first admin account or an intentional password reset
+npm run seed   # Optional: add sample guesthouse data for local development
 npm run dev
 ```
 
-### 클라이언트 터미널
+### Client terminal
 
 ```powershell
 Set-Location .\client
@@ -32,63 +33,75 @@ npm install
 npm run dev
 ```
 
-기본 주소는 API `http://localhost:4000`, 클라이언트 `http://localhost:5173`입니다.
-신규 등록 및 수정은 `Pending`으로 저장되며, 관리자가 `#/admin`의 숙박 등록 화면에서
-상태를 `Confirmed`로 변경해 승인합니다. SMTP 설정은 등록에 필요하지 않으며, 상태 알림에만 선택적으로 사용됩니다.
+The default addresses are API `http://localhost:4000` and client
+`http://localhost:5173`. New registrations and edits are saved as `Pending`,
+and an administrator approves them by changing the status to `Confirmed` on the
+stay registration screen in `#/admin`. SMTP settings are not required for
+registration and are only used optionally for status notifications.
 
 ## DB
-Admin(1개) · Guesthouse(시설·사진 포함) · Registration(대표자 + 구성원 = 그룹 1건) · StayLock · AuditLog
+Admin (one account) · Guesthouse (facilities · photos included) · Registration (representative + members = one group) · StayLock · AuditLog
 
 ## API
-| 경로 | 상태 |
+| Path | Status |
 |---|---|
-| POST /api/admin/auth/login, logout · GET me · PUT password | 구현 |
-| GET /api/guesthouses, /:id | 구현 |
-| POST /api/registrations (중복 검사, 관리자 승인 대기) | 구현 |
-| POST /api/registrations/lookup (이메일+전화), PUT /api/registrations | 구현 |
-| /api/admin/guesthouses, registrations, guests, stats, exports, settings | 구현 |
+| POST /api/admin/auth/login, logout · GET me · PUT password | Implemented |
+| GET /api/guesthouses, /:id | Implemented |
+| POST /api/registrations (duplicate check, pending administrator approval) | Implemented |
+| POST /api/registrations/lookup (email+phone), PUT /api/registrations | Implemented |
+| /api/admin/guesthouses, registrations, guests, stats, exports, settings | Implemented |
 
-배포 시 클라이언트와 API는 같은 상위 도메인을 사용하세요(쿠키 SameSite=Lax).
+When deploying, serve the client and API under the same parent domain
+(cookie SameSite=Lax).
 
-관리자 화면: http://localhost:5173/#/admin (최초 로그인 계정은 `server\.env`의 `ADMIN_EMAIL`과 `ADMIN_PASSWORD`)
+Admin UI: http://localhost:5173/#/admin (the first login account uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `server\.env`)
 
-## 포트폴리오 데모
+## Portfolio demo
 
-Guesthouse Pro는 민박 탐색, 날짜·정원 확인, 일행 등록, 신청 조회부터 관리자 승인,
-민박 관리, 통계·엑셀 내보내기까지의 숙박 신청 흐름을 보여줍니다.
-클라이언트는 React 18 + Vite, API는 Express 5, 저장소는 MongoDB/Mongoose이며
-관리자 인증은 세션 기반입니다.
+Guesthouse Pro demonstrates the full stay-registration flow: browsing
+guesthouses, checking dates and capacity, registering a group, looking up a
+registration, administrator approval, guesthouse management, statistics, and
+Excel exports.
+The client is React 18 + Vite, the API is Express 5, the data store is
+MongoDB/Mongoose, and administrator authentication is session-based.
 
-`npm run seed`가 만드는 세 숙소는 **가상 포트폴리오 예시**입니다. 위치, 사진, 설명,
-가격, 운영 정보는 화면 시연을 위한 샘플이므로 실제 예약 서비스로 공개하기 전에
-검증된 숙소 정보로 교체하세요. 기본 시드 명령은 없는 예시만 추가합니다.
-분리된 로컬 포트폴리오 DB에서 이미 있는 세 예시 숙소를 갱신하려면 다음을 실행하세요.
+The three guesthouses created by `npm run seed` are **fictional portfolio
+examples**. Their locations, photos, descriptions, prices, and operating
+information are samples for screen demonstrations, so replace them with
+verified guesthouse information before publishing this as a real booking
+service. The default seed command only adds the samples that are missing.
+
+To refresh the three existing sample guesthouses in a separate local portfolio
+database, run:
 
 ```powershell
 Set-Location .\server
 npm run seed -- --refresh-demo-listings
 ```
 
-이 명령은 이름이 일치하는 예시 숙소 정보만 갱신하고, 등록 자료나 다른 숙소는 삭제하지
-않습니다. 운영 DB에서는 실행하지 마세요.
+This command only updates the sample guesthouse records with matching names; it
+does not delete registration data or any other guesthouses. Do not run it
+against a production database.
 
-평가용 관리자 계정은 `server\.env`의 `ADMIN_EMAIL`과 `ADMIN_PASSWORD`로 별도 설정하고,
-계정 정보나 실제 투숙객 정보는 공개하지 마세요. 새 신청, 관리자 승인, 대시보드·보고서
-흐름을 시연할 수 있습니다. 등록 화면에서는 신규 신청과 기존 신청 조회를 분리했습니다.
+Set the evaluation admin account separately using `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` in `server\.env`, and do not expose the account credentials or
+real guest information. New registrations, administrator approval, and the
+dashboard/report flows can all be demonstrated. The registration screen
+separates new registrations from lookup of existing ones.
 
-공개 흐름은 `#/list` → `#/house/:id` → `#/register/:id` 순서로, 관리자 기능은 `#/admin`에서
-시연할 수 있습니다.
+The public flow runs `#/list` → `#/house/:id` → `#/register/:id`, and the
+administrator features can be demonstrated at `#/admin`.
 
-## 검증
+## Verification
 
-클라이언트 프로덕션 빌드:
+Client production build:
 
 ```powershell
 Set-Location .\client
 npm run build
 ```
 
-서버 API 테스트:
+Server API tests:
 
 ```powershell
 Set-Location .\server
@@ -96,4 +109,5 @@ $env:MONGO_TEST_URI = 'mongodb://127.0.0.1:27017/guesthouse_test'
 npm test
 ```
 
-테스트는 지정한 테스트 DB를 지우고 다시 씁니다. 개발/운영 DB를 `MONGO_TEST_URI`로 사용하지 마세요.
+The tests erase the specified test database and recreate it. Do not point
+`MONGO_TEST_URI` at a development or production database.

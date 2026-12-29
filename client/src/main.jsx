@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { api, url } from './api.js';
 import { T } from './i18n.js';
+import { LANGUAGES, isLanguage } from './languages.js';
 import MapView, { placed } from './components/MapView.jsx';
 import Calendar from './components/Calendar.jsx';
 import PhotoCarousel from './components/PhotoCarousel.jsx';
@@ -97,7 +98,10 @@ function GuesthouseCard({ g, say, t, featured = false }) {
 }
 
 function App() {
-  const [l, setL] = useState('en'),
+  const [l, setL] = useState(() => {
+    const saved = localStorage.getItem('guesthouse-language');
+    return isLanguage(saved) ? saved : 'en';
+  }),
     [hash, setHash] = useState(location.hash),
     [list, setList] = useState([]),
     [done, setDone] = useState(null),
@@ -128,12 +132,20 @@ function App() {
   }, [page]);
   // 관리자 화면에서 바꾼 사이트 설정을 바로 반영
   const admin = page === 'admin';
-  const [langSet, setLangSet] = useState(false);
+  const [langSet, setLangSet] = useState(() => isLanguage(localStorage.getItem('guesthouse-language')));
+  const setLanguage = (language) => {
+    if (!isLanguage(language)) return;
+    localStorage.setItem('guesthouse-language', language);
+    setL(language);
+  };
   useEffect(() => {
     api('/settings').then(
       (s) => {
         setSite(s);
-        if (!langSet) setL((admin ? s.adminLang : s.publicLang) === 'en' ? 'en' : s.publicLang || s.adminLang ? 'zh' : 'en');
+        if (!langSet) {
+          const configured = admin ? s.adminLang : s.publicLang;
+          setL(isLanguage(configured) ? configured : 'en');
+        }
         setLangSet(true);
       },
       () => {},
@@ -161,7 +173,7 @@ function App() {
     return matchesSearch && matchesPrice && matchesCapacity;
   });
   const g = list.find((x) => x._id === id);
-  if (page === 'admin') return <Admin l={l} toggle={() => setL(l === 'en' ? 'zh' : 'en')} />;
+  if (page === 'admin') return <Admin l={l} setLanguage={setLanguage} />;
   return (
     <main className="public-site dark-theme">
       <nav className="site-nav" aria-label={l === 'en' ? 'Main navigation' : '主导航'}>
@@ -170,9 +182,12 @@ function App() {
           <a href="#/list">{t.list}</a>
           <a href="#/register">{t.manageBooking}</a>
         </div>
-        <button className="language-toggle" onClick={() => setL(l === 'en' ? 'zh' : 'en')}>
-          {l === 'en' ? '中文' : 'English'}
-        </button>
+        <label className="language-select-label">
+          <span className="visually-hidden">{t.language}</span>
+          <select className="language-toggle" value={l} onChange={(e) => setLanguage(e.target.value)}>
+            {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </label>
       </nav>
       {fail && <p role="alert">{t.offline}</p>}
       {page === '' && (

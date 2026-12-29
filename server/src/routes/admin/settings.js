@@ -4,6 +4,7 @@ import { Setting } from '../../models.js';
 import { fail } from '../../http.js';
 
 export const router = Router();
+const languages = new Set(['en', 'ru', 'zh', 'es', 'fr', 'ja', 'de', 'it', 'pt', 'th', 'vi', 'ar', 'hi']);
 
 router.get('/settings', requireOwner, async (req, res) => {
   const settings = (await Setting.findOne({ key: 'site' }).lean()) ?? {};
@@ -13,6 +14,11 @@ router.get('/settings', requireOwner, async (req, res) => {
 
 router.put('/settings', requireOwner, async (req, res) => {
   const { intro, siteName, publicLang, adminLang, mailFrom } = req.body ?? {};
+  if (
+    (publicLang !== undefined && !languages.has(publicLang)) ||
+    (adminLang !== undefined && !languages.has(adminLang))
+  )
+    return fail(res, 400, 'INVALID_INPUT');
   if (
     mailFrom !== undefined &&
     (typeof mailFrom !== 'string' ||

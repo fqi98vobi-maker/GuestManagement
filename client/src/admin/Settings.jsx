@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { T } from './i18n.js';
+import { LANGUAGES, isLanguage } from '../languages.js';
 
 export function Settings({ l, theme, setTheme, notify }) {
   const [s, setS] = useState(),
     [msg, setMsg] = useState('');
   useEffect(() => {
     api('/admin/settings').then((d) =>
-      setS({ ...d, mailFrom: d.mailFrom || '', publicLang: d.publicLang && d.publicLang !== 'en' ? 'zh' : 'en', adminLang: d.adminLang && d.adminLang !== 'en' ? 'zh' : 'en', siteName: { en: '', zh: '', ...d.siteName }, intro: { en: '', zh: '', ...d.intro } }),
+      setS({
+        ...d,
+        mailFrom: d.mailFrom || '',
+        publicLang: isLanguage(d.publicLang) ? d.publicLang : 'en',
+        adminLang: isLanguage(d.adminLang) ? d.adminLang : 'en',
+        siteName: Object.fromEntries(LANGUAGES.map(({ code }) => [code, d.siteName?.[code] || ''])),
+        intro: Object.fromEntries(LANGUAGES.map(({ code }) => [code, d.intro?.[code] || ''])),
+      }),
     );
   }, []);
   if (!s) return null;
@@ -33,18 +41,18 @@ export function Settings({ l, theme, setTheme, notify }) {
         </div>
       </header>
       <form onSubmit={save}>
-      {['en', 'zh'].map((k) => (
+      {LANGUAGES.map(({ code: k }) => (
         <label key={k}>
-          {l === 'en' ? 'Site name' : '网站名称'} ({k})
+          {T[l].siteName} ({k})
           <input
             value={s.siteName[k]}
             onChange={(e) => setS({ ...s, siteName: { ...s.siteName, [k]: e.target.value } })}
           />
         </label>
       ))}
-      {['en', 'zh'].map((k) => (
+      {LANGUAGES.map(({ code: k }) => (
         <label key={k}>
-          {l === 'en' ? 'Home introduction' : '首页简介'} ({k})
+          {T[l].homeIntroduction} ({k})
           <textarea value={s.intro[k]} onChange={(e) => setS({ ...s, intro: { ...s.intro, [k]: e.target.value } })} />
         </label>
       ))}
@@ -67,14 +75,13 @@ export function Settings({ l, theme, setTheme, notify }) {
         <small>{T[l].themeHelp}</small>
       </label>
       {[
-        ['publicLang', 'Public default language', '前台默认语言'],
-        ['adminLang', 'Admin default language', '后台默认语言'],
-      ].map(([k, en, zh]) => (
+        ['publicLang', T[l].publicDefaultLanguage],
+        ['adminLang', T[l].adminDefaultLanguage],
+      ].map(([k, label]) => (
         <label key={k}>
-          {l === 'en' ? en : zh}
+          {label}
           <select value={s[k]} onChange={(e) => setS({ ...s, [k]: e.target.value })}>
-            <option value="en">English</option>
-            <option value="zh">中文</option>
+            {LANGUAGES.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
       ))}

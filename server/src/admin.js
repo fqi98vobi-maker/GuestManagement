@@ -1,10 +1,10 @@
-// 관리자 생성 및 비밀번호 재설정
+// Create the admin account and reset its password
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { Admin } from './models.js';
 const { MONGO_URI, ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD: pw } = process.env;
 if (!ADMIN_EMAIL || !pw || pw.length < 10 || Buffer.byteLength(pw) > 72)
-  throw new Error('ADMIN_EMAIL, ADMIN_PASSWORD(10자 이상) 필요');
+  throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD (at least 10 characters) are required');
 await mongoose.connect(MONGO_URI);
 await Admin.findOneAndUpdate(
   { key: 'super' },
@@ -18,5 +18,5 @@ await Admin.findOneAndUpdate(
   },
   { upsert: true },
 );
-console.log('관리자 계정 저장 완료');
+console.log('Admin account saved');
 await mongoose.disconnect();

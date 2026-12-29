@@ -59,7 +59,7 @@ pub.post('/registrations', limit, queue(async (req, res) => {
   notify(made, 'pending');
 }));
 
-// 수정 시에는 등록번호와 이메일, 전화번호가 모두 일치해야 함
+// When updating, the registration number, email, and phone number must all match
 const own = (b) =>
   str(b?.number) &&
   str(b.email) &&

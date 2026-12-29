@@ -23,6 +23,6 @@ router.post('/users', requireOwner, async (req, res) => {
 });
 router.delete('/users/:id', requireOwner, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'INVALID_INPUT');
-  await Admin.deleteOne({ _id: req.params.id, key: { $ne: 'super' } }); // 총관리자는 삭제 불가
+  await Admin.deleteOne({ _id: req.params.id, key: { $ne: 'super' } }); // Delete the admin (key 'super') cannot be deleted
   res.status(204).end();
 });

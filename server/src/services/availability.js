@@ -14,7 +14,7 @@ export async function withStatus(g) {
   return { ...g, status };
 }
 
-// 등록 불가 사유. 가능하면 undefined
+// Unavailable reasons; return undefined if possible
 export async function unavailable(d, except) {
   const g = await Guesthouse.findById(d.guesthouse).lean();
   if (g.closed || (g.openTo && g.openTo <= today())) return 'CLOSED';
@@ -34,7 +34,7 @@ export async function unavailable(d, except) {
   }
 }
 
-// 앞으로 42일의 남은 자리 (left: null = 제한 없음, 0 = 불가)
+// Remaining seats for the next 42 days (left: null = no limit, 0 = unavailable)
 export async function calendar(g) {
   const start = Date.parse(today());
   const rows = await Registration.find({ guesthouse: g._id, status: { $ne: 'cancelled' }, checkOut: { $gt: today() } }).lean();

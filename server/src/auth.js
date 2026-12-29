@@ -58,7 +58,7 @@ auth.put('/password', requireAdmin, async (req, res) => {
   if (!(await bcrypt.compare(current, req.admin.passwordHash)))
     return res.status(400).json({ error: 'BAD_CURRENT_PASSWORD' });
   req.admin.passwordHash = await bcrypt.hash(pw, 12);
-  req.admin.passwordVersion += 1; // 다른 세션 무효화
+  req.admin.passwordVersion += 1; // invalidate other sessions
   await req.admin.save();
   await start(req, req.admin);
   res.status(204).end();
